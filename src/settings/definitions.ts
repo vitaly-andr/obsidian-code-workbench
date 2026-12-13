@@ -107,7 +107,8 @@ export function buildSettingDefinitions(plugin: CodeWorkbenchPlugin, host: Setti
       name: "Show Launch Claude in the status bar",
       desc:
         'Show the "Launch Claude" button in the status bar. Turn it off to hide it; the "Launch Claude in terminal" ' +
-        "command stays available in the command palette.",
+        'command stays available in the command palette. The connection indicator ("Claude ●") is the same item, so ' +
+        "it is hidden too.",
       aliases: ["launcher", "claude button", "toolbar"],
       control: { type: "toggle", key: "showLaunchStatus" },
     },
