@@ -15,6 +15,11 @@
 // inside their interpreter (`R`/`julia`) loading a language-server package. The resolvable `bin` is
 // therefore the interpreter, with args that start the server, and the install hint names the package
 // the user must add. This is still a registry-known invocation, so FR-023 holds.
+//
+// The install hints are user-facing text: they come from the i18n dictionaries (src/i18n) and are
+// resolved once, when this module loads.
+
+import { t } from "../i18n";
 
 export interface ServerSpec {
   // Server identifier, e.g. "ruby-lsp".
@@ -68,12 +73,11 @@ const TS_CANDIDATES: ServerSpec[] = [
     rootMarkers: ["tsconfig.json", "jsconfig.json", "package.json", GIT],
   },
 ];
-const TS_HINT =
-  "No TypeScript/JavaScript language server found. Install one: `npm i -g typescript-language-server typescript`.";
+const TS_HINT = t("lsp.hint.typescript");
 
 export const REGISTRY: RegistryEntry[] = [
   // — Ruby (first end-to-end validation target) —
-  entry("ruby", "No Ruby language server found. Install one: `gem install ruby-lsp`.", [
+  entry("ruby", t("lsp.hint.ruby"), [
     { id: "ruby-lsp", bin: "ruby-lsp", args: [], projectLocal: BUNDLE, rootMarkers: ["Gemfile", GIT] },
     { id: "solargraph", bin: "solargraph", args: ["stdio"], projectLocal: BUNDLE, rootMarkers: ["Gemfile", GIT] },
   ]),
@@ -84,162 +88,162 @@ export const REGISTRY: RegistryEntry[] = [
   entry("tsx", TS_HINT, TS_CANDIDATES),
 
   // — Python —
-  entry("python", "No Python language server found. Install one: `pipx install pyright` (or `python-lsp-server`).", [
+  entry("python", t("lsp.hint.python"), [
     { id: "pyright", bin: "pyright-langserver", args: ["--stdio"], rootMarkers: ["pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", GIT] },
     { id: "pylsp", bin: "pylsp", args: [], rootMarkers: ["pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", GIT] },
     { id: "jedi", bin: "jedi-language-server", args: [], rootMarkers: ["pyproject.toml", "setup.py", GIT] },
   ]),
 
   // — Rust —
-  entry("rust", "No Rust language server found. Install it: `rustup component add rust-analyzer`.", [
+  entry("rust", t("lsp.hint.rust"), [
     { id: "rust-analyzer", bin: "rust-analyzer", args: [], rootMarkers: ["Cargo.toml", GIT] },
   ]),
 
   // — Go —
-  entry("go", "No Go language server found. Install it: `go install golang.org/x/tools/gopls@latest`.", [
+  entry("go", t("lsp.hint.go"), [
     { id: "gopls", bin: "gopls", args: [], rootMarkers: ["go.work", "go.mod", GIT] },
   ]),
 
   // — C / C++ / Objective-C (clangd handles all three) —
-  entry("c", "No C/C++ language server found. Install clangd (LLVM): e.g. `brew install llvm` or your distro's `clangd`.", [
+  entry("c", t("lsp.hint.c"), [
     { id: "clangd", bin: "clangd", args: [], rootMarkers: ["compile_commands.json", "compile_flags.txt", "CMakeLists.txt", GIT] },
     { id: "ccls", bin: "ccls", args: [], rootMarkers: ["compile_commands.json", ".ccls", GIT] },
   ]),
-  entry("cpp", "No C/C++ language server found. Install clangd (LLVM): e.g. `brew install llvm` or your distro's `clangd`.", [
+  entry("cpp", t("lsp.hint.c"), [
     { id: "clangd", bin: "clangd", args: [], rootMarkers: ["compile_commands.json", "compile_flags.txt", "CMakeLists.txt", GIT] },
     { id: "ccls", bin: "ccls", args: [], rootMarkers: ["compile_commands.json", ".ccls", GIT] },
   ]),
-  entry("objc", "No Objective-C language server found. Install clangd (LLVM).", [
+  entry("objc", t("lsp.hint.objc"), [
     { id: "clangd", bin: "clangd", args: [], rootMarkers: ["compile_commands.json", "compile_flags.txt", GIT] },
   ]),
 
   // — C# —
-  entry("csharp", "No C# language server found. Install one: `dotnet tool install --global csharp-ls`.", [
+  entry("csharp", t("lsp.hint.csharp"), [
     { id: "csharp-ls", bin: "csharp-ls", args: [], rootMarkers: ["global.json", GIT] },
     { id: "omnisharp", bin: "omnisharp", args: ["-lsp"], rootMarkers: ["global.json", GIT] },
   ]),
 
   // — Java —
-  entry("java", "No Java language server found. Install Eclipse JDT Language Server (`jdtls`).", [
+  entry("java", t("lsp.hint.java"), [
     { id: "jdtls", bin: "jdtls", args: [], rootMarkers: ["pom.xml", "build.gradle", "settings.gradle", GIT] },
   ]),
 
   // — PHP —
-  entry("php", "No PHP language server found. Install one: `npm i -g intelephense`.", [
+  entry("php", t("lsp.hint.php"), [
     { id: "intelephense", bin: "intelephense", args: ["--stdio"], rootMarkers: ["composer.json", GIT] },
     { id: "phpactor", bin: "phpactor", args: ["language-server"], rootMarkers: ["composer.json", GIT] },
   ]),
 
   // — Scala —
-  entry("scala", "No Scala language server found. Install Metals (`coursier install metals`).", [
+  entry("scala", t("lsp.hint.scala"), [
     { id: "metals", bin: "metals", args: [], rootMarkers: ["build.sbt", "build.sc", GIT] },
   ]),
 
   // — Haskell —
-  entry("haskell", "No Haskell language server found. Install HLS via `ghcup install hls`.", [
+  entry("haskell", t("lsp.hint.haskell"), [
     { id: "hls", bin: "haskell-language-server-wrapper", args: ["--lsp"], rootMarkers: ["stack.yaml", "cabal.project", GIT] },
   ]),
 
   // — Elixir —
-  entry("elixir", "No Elixir language server found. Install ElixirLS (or `next-ls`).", [
+  entry("elixir", t("lsp.hint.elixir"), [
     { id: "elixir-ls", bin: "elixir-ls", args: [], rootMarkers: ["mix.exs", GIT] },
     { id: "next-ls", bin: "next-ls", args: ["--stdio"], rootMarkers: ["mix.exs", GIT] },
   ]),
 
   // — Zig —
-  entry("zig", "No Zig language server found. Install `zls`.", [
+  entry("zig", t("lsp.hint.zig"), [
     { id: "zls", bin: "zls", args: [], rootMarkers: ["build.zig", GIT] },
   ]),
 
   // — Lua —
-  entry("lua", "No Lua language server found. Install `lua-language-server`.", [
+  entry("lua", t("lsp.hint.lua"), [
     { id: "lua-language-server", bin: "lua-language-server", args: [], rootMarkers: [".luarc.json", ".luarc.jsonc", GIT] },
   ]),
 
   // — Bash —
-  entry("bash", "No Bash language server found. Install it: `npm i -g bash-language-server`.", [
+  entry("bash", t("lsp.hint.bash"), [
     { id: "bash-language-server", bin: "bash-language-server", args: ["start"], rootMarkers: [GIT] },
   ]),
 
   // — Swift —
-  entry("swift", "No Swift language server found. Install the Swift toolchain (ships `sourcekit-lsp`).", [
+  entry("swift", t("lsp.hint.swift"), [
     { id: "sourcekit-lsp", bin: "sourcekit-lsp", args: [], rootMarkers: ["Package.swift", GIT] },
   ]),
 
   // — R (interpreter-hosted; needs the `languageserver` package) —
-  entry("r", "No R language server found. In R: `install.packages(\"languageserver\")`.", [
+  entry("r", t("lsp.hint.r"), [
     { id: "r-languageserver", bin: "R", args: ["--slave", "-e", "languageserver::run()"], rootMarkers: ["DESCRIPTION", GIT] },
   ]),
 
   // — Perl —
-  entry("perl", "No Perl language server found. Install one: `cpanm PLS` (or `perlnavigator`).", [
+  entry("perl", t("lsp.hint.perl"), [
     { id: "pls", bin: "pls", args: [], rootMarkers: ["cpanfile", "Makefile.PL", GIT] },
     { id: "perlnavigator", bin: "perlnavigator", args: ["--stdio"], rootMarkers: ["cpanfile", GIT] },
   ]),
 
   // — Clojure —
-  entry("clojure", "No Clojure language server found. Install `clojure-lsp`.", [
+  entry("clojure", t("lsp.hint.clojure"), [
     { id: "clojure-lsp", bin: "clojure-lsp", args: [], rootMarkers: ["deps.edn", "project.clj", GIT] },
   ]),
 
   // — Dart —
-  entry("dart", "No Dart SDK found (ships the analysis server). Install Dart/Flutter.", [
+  entry("dart", t("lsp.hint.dart"), [
     { id: "dart", bin: "dart", args: ["language-server", "--protocol=lsp"], rootMarkers: ["pubspec.yaml", GIT] },
   ]),
 
   // — Julia (interpreter-hosted; needs the `LanguageServer` package) —
-  entry("julia", "No Julia language server found. In Julia: `import Pkg; Pkg.add(\"LanguageServer\")`.", [
+  entry("julia", t("lsp.hint.julia"), [
     { id: "julia-languageserver", bin: "julia", args: ["--startup-file=no", "-e", "using LanguageServer; runserver()"], rootMarkers: ["Project.toml", "JuliaProject.toml", GIT] },
   ]),
 
   // — Kotlin —
-  entry("kotlin", "No Kotlin language server found. Install `kotlin-language-server`.", [
+  entry("kotlin", t("lsp.hint.kotlin"), [
     { id: "kotlin-language-server", bin: "kotlin-language-server", args: [], rootMarkers: ["build.gradle.kts", "settings.gradle.kts", GIT] },
   ]),
 
   // — Vue —
-  entry("vue", "No Vue language server found. Install it: `npm i -g @vue/language-server`.", [
+  entry("vue", t("lsp.hint.vue"), [
     { id: "vue-language-server", bin: "vue-language-server", args: ["--stdio"], rootMarkers: ["package.json", GIT] },
   ]),
 
   // — Svelte —
-  entry("svelte", "No Svelte language server found. Install it: `npm i -g svelte-language-server`.", [
+  entry("svelte", t("lsp.hint.svelte"), [
     { id: "svelteserver", bin: "svelteserver", args: ["--stdio"], rootMarkers: ["svelte.config.js", "package.json", GIT] },
   ]),
 
   // — HTML / CSS / JSON (vscode-langservers-extracted) —
-  entry("html", "No HTML language server found. Install it: `npm i -g vscode-langservers-extracted`.", [
+  entry("html", t("lsp.hint.html"), [
     { id: "vscode-html", bin: "vscode-html-language-server", args: ["--stdio"], rootMarkers: ["package.json", GIT] },
   ]),
-  entry("css", "No CSS language server found. Install it: `npm i -g vscode-langservers-extracted`.", [
+  entry("css", t("lsp.hint.css"), [
     { id: "vscode-css", bin: "vscode-css-language-server", args: ["--stdio"], rootMarkers: ["package.json", GIT] },
   ]),
-  entry("json", "No JSON language server found. Install it: `npm i -g vscode-langservers-extracted`.", [
+  entry("json", t("lsp.hint.json"), [
     { id: "vscode-json", bin: "vscode-json-language-server", args: ["--stdio"], rootMarkers: ["package.json", GIT] },
   ]),
 
   // — YAML —
-  entry("yaml", "No YAML language server found. Install it: `npm i -g yaml-language-server`.", [
+  entry("yaml", t("lsp.hint.yaml"), [
     { id: "yaml-language-server", bin: "yaml-language-server", args: ["--stdio"], rootMarkers: [GIT] },
   ]),
 
   // — TOML —
-  entry("toml", "No TOML language server found. Install Taplo (`cargo install taplo-cli`).", [
+  entry("toml", t("lsp.hint.toml"), [
     { id: "taplo", bin: "taplo", args: ["lsp", "stdio"], rootMarkers: [GIT] },
   ]),
 
   // — XML —
-  entry("xml", "No XML language server found. Install LemMinX (`lemminx`).", [
+  entry("xml", t("lsp.hint.xml"), [
     { id: "lemminx", bin: "lemminx", args: [], rootMarkers: [GIT] },
   ]),
 
   // — SQL —
-  entry("sql", "No SQL language server found. Install it: `npm i -g sql-language-server`.", [
+  entry("sql", t("lsp.hint.sql"), [
     { id: "sql-language-server", bin: "sql-language-server", args: ["up", "--method", "stdio"], rootMarkers: [GIT] },
   ]),
 
   // — Astro —
-  entry("astro", "No Astro language server found. Install it: `npm i -g @astrojs/language-server`.", [
+  entry("astro", t("lsp.hint.astro"), [
     { id: "astro-ls", bin: "astro-ls", args: ["--stdio"], rootMarkers: ["astro.config.mjs", "astro.config.ts", "package.json", GIT] },
   ]),
 ];

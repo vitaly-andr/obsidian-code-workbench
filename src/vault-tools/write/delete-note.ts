@@ -3,6 +3,7 @@
 
 import { resolveVaultFile } from "../guards";
 import { fail, ok, ToolHandler } from "../types";
+import { t } from "../../i18n";
 
 // Delete a note. Goes through fileManager.trashFile, which moves it to trash per the user's setting —
 // never a permanent unlink, always recoverable. Confirmed by the user.
@@ -12,9 +13,9 @@ export const deleteNote: ToolHandler = async (args, ctx) => {
   if (!file) return fail("not found");
 
   const approved = await ctx.approval.confirm({
-    title: "Delete note",
-    message: `Move "${file.path}" to trash? It stays recoverable from trash.`,
-    cta: "Delete",
+    title: t("approval.deleteTitle"),
+    message: t("approval.deleteMessage", { path: file.path }),
+    cta: t("common.delete"),
     destructive: true,
   });
   if (!approved) return ok({ cancelled: true });

@@ -3,6 +3,7 @@
 
 import { resolveVaultFile, scopeVaultPath } from "../guards";
 import { fail, ok, ToolHandler } from "../types";
+import { t } from "../../i18n";
 
 // Rename/move a note. Goes through fileManager.renameFile, so Obsidian rewrites every inbound
 // [[link]] — the link-preserving headline. Confirmed by the user; refuses if the destination exists.
@@ -16,9 +17,9 @@ export const renameNote: ToolHandler = async (args, ctx) => {
   if (app.vault.getAbstractFileByPath(newPath)) return fail("destination exists");
 
   const approved = await ctx.approval.confirm({
-    title: "Rename note",
-    message: `Rename "${file.path}" to "${newPath}"? Inbound [[links]] will be updated.`,
-    cta: "Rename",
+    title: t("approval.renameTitle"),
+    message: t("approval.renameMessage", { from: file.path, to: newPath }),
+    cta: t("common.rename"),
   });
   if (!approved) return ok({ cancelled: true });
 

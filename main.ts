@@ -58,6 +58,7 @@ import type { LspController } from "./src/lsp";
 import type { LspEditorConfig } from "./src/views/code-view";
 import type { Extension } from "@codemirror/state";
 import { buildSettingDefinitions, getByPath, renderLegacy, setByPath } from "./src/settings";
+import { t } from "./src/i18n";
 
 // Obsidian's Editor wraps a CodeMirror 6 EditorView on desktop; that view is not in the public
 // typings. Reach it through a narrow cast (no `any`) and degrade gracefully if it is ever absent.
@@ -194,16 +195,16 @@ export default class CodeWorkbenchPlugin extends Plugin {
 
     this.addCommand({
       id: "launch-claude",
-      name: "Launch Claude in terminal",
+      name: t("command.launchClaude"),
       callback: () => void this.launchProfile(),
     });
     this.addCommand({
       id: "launch-backend-picker",
-      name: "Launch agent backend…",
+      name: t("command.launchBackendPicker"),
       callback: () => {
         const backends = this.settings.launchProfiles.filter((p) => p.backend);
         if (backends.length === 0) {
-          new Notice("Code Workbench: no agent backend configured — add one in settings");
+          new Notice(t("notice.noBackendConfigured"));
           return;
         }
         new LaunchProfileModal(this.app, backends, (p) => void this.launchProfile(p)).open();
@@ -232,10 +233,10 @@ export default class CodeWorkbenchPlugin extends Plugin {
     this.registerView(HIDDEN_TREE_VIEW_TYPE, (leaf) => new HiddenFilesView(leaf, this));
     this.registerView(GIT_GRAPH_VIEW_TYPE, (leaf) => new GitGraphView(leaf));
     this.registerView(GIT_DIFF_VIEW_TYPE, (leaf) => new GitDiffView(leaf, () => this.settings.indentGuides));
-    this.addRibbonIcon("git-branch", "Open git graph", () => void this.openGitGraphPanel());
+    this.addRibbonIcon("git-branch", t("command.openGitGraph"), () => void this.openGitGraphPanel());
     this.addCommand({
       id: "open-git-graph",
-      name: "Open git graph",
+      name: t("command.openGitGraph"),
       callback: () => void this.openGitGraphPanel(),
     });
     // tree-sitter grammars are cached under the plugin's own data folder.
@@ -294,10 +295,10 @@ export default class CodeWorkbenchPlugin extends Plugin {
           isLanguageEnabled: (language) => isLanguageEnabled(this.settings.lsp, language),
         }),
     );
-    this.addRibbonIcon("list-tree", "Open code outline", () => void this.openOutlinePanel());
+    this.addRibbonIcon("list-tree", t("command.openCodeOutline"), () => void this.openOutlinePanel());
     this.addCommand({
       id: "open-code-outline",
-      name: "Open code outline",
+      name: t("command.openCodeOutline"),
       callback: () => void this.openOutlinePanel(),
     });
     // Follow the active file (US3): re-target/refresh any open outline panel on every leaf/file
@@ -323,7 +324,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
     // open. Same lazy seam (ensureLspController only), no settings toggle.
     this.addCommand({
       id: "search-workspace-symbols",
-      name: "Search workspace symbols",
+      name: t("command.searchWorkspaceSymbols"),
       callback: () => {
         new WorkspaceSymbolsModal(this.app, {
           ensureLspController: () => this.ensureLspController(),
@@ -382,7 +383,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
       this.app.workspace.on("editor-menu", (menu, _editor, info) => {
         menu.addItem((item) =>
           item
-            .setTitle("Add selection to Claude context")
+            .setTitle(t("command.addSelectionToContext"))
             .setIcon("at-sign")
             .onClick(() => this.addSelectionToContext()),
         );
@@ -428,13 +429,13 @@ export default class CodeWorkbenchPlugin extends Plugin {
 
     this.addCommand({
       id: "add-selection-to-context",
-      name: "Add selection to Claude context",
+      name: t("command.addSelectionToContext"),
       callback: () => this.addSelectionToContext(),
     });
 
     this.addCommand({
       id: "format-code-file",
-      name: "Format code file",
+      name: t("command.formatCodeFile"),
       checkCallback: (checking: boolean) => {
         const view = this.app.workspace.getActiveViewOfType(CodeView);
         if (!view) return false;
@@ -447,7 +448,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
     // harmless no-op when nothing is foldable (folding off, or no connected server yet).
     this.addCommand({
       id: "fold-all",
-      name: "Fold all",
+      name: t("command.foldAll"),
       checkCallback: (checking: boolean) => {
         const view = this.app.workspace.getActiveViewOfType(CodeView);
         if (!view) return false;
@@ -457,7 +458,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
     });
     this.addCommand({
       id: "unfold-all",
-      name: "Unfold all",
+      name: t("command.unfoldAll"),
       checkCallback: (checking: boolean) => {
         const view = this.app.workspace.getActiveViewOfType(CodeView);
         if (!view) return false;
@@ -472,7 +473,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
     // are the keyboard/palette path. A no-op when the file has no language server for the action.
     this.addCommand({
       id: "lsp-go-to-definition",
-      name: "Go to definition",
+      name: t("command.goToDefinition"),
       checkCallback: (checking: boolean) => {
         const view = this.app.workspace.getActiveViewOfType(CodeView);
         if (!view) return false;
@@ -482,7 +483,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
     });
     this.addCommand({
       id: "lsp-go-to-declaration",
-      name: "Go to declaration",
+      name: t("command.goToDeclaration"),
       checkCallback: (checking: boolean) => {
         const view = this.app.workspace.getActiveViewOfType(CodeView);
         if (!view) return false;
@@ -492,7 +493,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
     });
     this.addCommand({
       id: "lsp-go-to-type-definition",
-      name: "Go to type definition",
+      name: t("command.goToTypeDefinition"),
       checkCallback: (checking: boolean) => {
         const view = this.app.workspace.getActiveViewOfType(CodeView);
         if (!view) return false;
@@ -502,7 +503,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
     });
     this.addCommand({
       id: "lsp-go-to-implementation",
-      name: "Go to implementation",
+      name: t("command.goToImplementation"),
       checkCallback: (checking: boolean) => {
         const view = this.app.workspace.getActiveViewOfType(CodeView);
         if (!view) return false;
@@ -512,7 +513,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
     });
     this.addCommand({
       id: "lsp-find-references",
-      name: "Find references",
+      name: t("command.findReferences"),
       checkCallback: (checking: boolean) => {
         const view = this.app.workspace.getActiveViewOfType(CodeView);
         if (!view) return false;
@@ -523,7 +524,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
 
     this.addCommand({
       id: "save-hidden-file",
-      name: "Save hidden file",
+      name: t("command.saveHiddenFile"),
       checkCallback: (checking: boolean) => {
         const view = this.app.workspace.getActiveViewOfType(HiddenFileView);
         if (!view) return false;
@@ -637,7 +638,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
     const rel = abs !== null ? vaultPathForAbsolute(this.app, abs) : null;
     const file = rel !== null ? this.app.vault.getAbstractFileByPath(rel) : null;
     if (!(file instanceof TFile)) {
-      new Notice("Code Workbench: that file is outside the vault");
+      new Notice(t("notice.fileOutsideVault"));
       return;
     }
     const leaf = this.leafForLspTarget(file);
@@ -718,8 +719,11 @@ export default class CodeWorkbenchPlugin extends Plugin {
   }
 
   statusText(): string {
-    if (!this.port) return "not started";
-    return `127.0.0.1:${this.port} — ${this.connected ? "connected" : "waiting for Claude"}`;
+    if (!this.port) return t("connection.notStarted");
+    return t("connection.listening", {
+      port: this.port,
+      state: this.connected ? t("connection.connected") : t("connection.waiting"),
+    });
   }
 
   // Live toggle from the settings tab: attach + paint, or strip the explorer icons immediately.
@@ -745,7 +749,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
       else await this.companion?.stop();
     } catch (e) {
       warn("companion toggle failed", e);
-      new Notice("Code Workbench: the vault-tools server could not be started");
+      new Notice(t("notice.vaultToolsStartFailed"));
     }
   }
 
@@ -778,11 +782,11 @@ export default class CodeWorkbenchPlugin extends Plugin {
   formatActiveCodeFile(): void {
     const view = this.app.workspace.getActiveViewOfType(CodeView);
     if (!view) {
-      new Notice("Code Workbench: open a code file first");
+      new Notice(t("notice.openCodeFileFirst"));
       return;
     }
     void view.format().then((ok) => {
-      if (!ok) new Notice("Code Workbench: nothing to format here");
+      if (!ok) new Notice(t("notice.nothingToFormat"));
     });
   }
 
@@ -877,7 +881,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
       await this.app.workspace.revealLeaf(leaf);
     } catch (e) {
       warn("opening hidden file failed", e);
-      new Notice(`Code Workbench: couldn't open ${abs}`);
+      new Notice(t("notice.openFailed", { path: abs }));
     }
   }
 
@@ -896,7 +900,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
   private addSelectionToContext(): void {
     const sel = activeSelection(this.app);
     if (!sel) {
-      new Notice("Code Workbench: no active selection");
+      new Notice(t("notice.noActiveSelection"));
       return;
     }
     this.ctx?.notify("at_mentioned", {
@@ -904,14 +908,14 @@ export default class CodeWorkbenchPlugin extends Plugin {
       lineStart: sel.selection.start.line + 1,
       lineEnd: sel.selection.end.line + 1,
     });
-    new Notice("Added selection to Claude context");
+    new Notice(t("notice.selectionAdded"));
   }
 
   // Add a "Diff against last commit" entry to a file's context menu.
   private addWorkingDiffItem(menu: Menu, file: TFile): void {
     menu.addItem((item) =>
       item
-        .setTitle("Diff against last commit")
+        .setTitle(t("menu.diffAgainstLastCommit"))
         .setIcon("git-compare")
         .onClick(() => void this.openWorkingDiff(file)),
     );
@@ -932,7 +936,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
     if (!base) return;
     const repo = await resolveRepository(base);
     if (repo.state !== "ok" || !repo.root) {
-      new Notice("Code Workbench: not a git repository, or no commits yet");
+      new Notice(t("notice.notAGitRepo"));
       return;
     }
     const rel = path.relative(repo.root, absPath).split(path.sep).join("/");
@@ -947,7 +951,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
       }
     }
     if (oldText === newText) {
-      new Notice("Code Workbench: no uncommitted changes in this file");
+      new Notice(t("notice.noUncommittedChanges"));
       return;
     }
     const existing = this.app.workspace.getLeavesOfType(GIT_DIFF_VIEW_TYPE);
@@ -955,7 +959,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
     await leaf.setViewState({ type: GIT_DIFF_VIEW_TYPE, active: true });
     if (leaf.view instanceof GitDiffView) {
       leaf.view.setData({
-        title: `${displayName} — working tree vs HEAD`,
+        title: t("diff.workingTreeTitle", { name: displayName }),
         path: vaultRel ?? displayName,
         oldContents: oldText,
         newContents: newText,
@@ -987,7 +991,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
     if (!this.gitBranchEl) return;
     const base = vaultBasePath(this.app);
     if (!base) {
-      this.setGitBranch({ kind: "none", label: "no git", dirty: false });
+      this.setGitBranch({ kind: "none", label: t("statusbar.noGit"), dirty: false });
       return;
     }
     try {
@@ -995,7 +999,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
       this.setGitBranch(await getCurrentBranch(repo));
     } catch (e) {
       warn("git branch refresh failed", e);
-      this.setGitBranch({ kind: "none", label: "no git", dirty: false });
+      this.setGitBranch({ kind: "none", label: t("statusbar.noGit"), dirty: false });
     }
   }
 
@@ -1018,13 +1022,12 @@ export default class CodeWorkbenchPlugin extends Plugin {
     el.setAttr(
       "aria-label",
       branch.kind === "none"
-        ? "Not a git repository"
-        : `Git branch: ${branch.label}` +
-            (branch.kind === "detached"
-              ? " (detached HEAD)"
-              : branch.dirty
-                ? " (uncommitted changes)"
-                : " (clean)"),
+        ? t("statusbar.notARepo")
+        : branch.kind === "detached"
+          ? t("statusbar.branchDetached", { label: branch.label })
+          : branch.dirty
+            ? t("statusbar.branchDirty", { label: branch.label })
+            : t("statusbar.branchClean", { label: branch.label }),
     );
   }
 
@@ -1108,12 +1111,12 @@ export default class CodeWorkbenchPlugin extends Plugin {
 
   refreshStatus(): void {
     if (!this.statusEl) return;
-    this.statusEl.setText(this.connected ? "Claude ●" : "▶ Launch Claude");
+    this.statusEl.setText(this.connected ? t("statusbar.connected") : t("statusbar.launch"));
     this.statusEl.setAttr(
       "aria-label",
       this.connected
-        ? `Code Workbench — ${this.statusText()}`
-        : "Code Workbench — click to launch Claude in this vault; right-click for other backends",
+        ? t("statusbar.connectedTooltip", { status: this.statusText() })
+        : t("statusbar.launchTooltip"),
     );
   }
 
@@ -1142,27 +1145,27 @@ export default class CodeWorkbenchPlugin extends Plugin {
     if (p.backend) {
       const cfg = this.backends ? await this.backends.readConfig(p.id) : null;
       if (!cfg || !cfg.authToken.trim()) {
-        new Notice(`Code Workbench: add an API key for "${p.name || p.id}" in settings first`);
+        new Notice(t("notice.apiKeyMissing", { name: p.name || p.id }));
         return;
       }
       command = this.backends!.scriptPath(p.id);
     } else {
       command = p.command.trim();
       if (!command) {
-        new Notice(`Code Workbench: profile "${p.name || p.id}" has no command configured`);
+        new Notice(t("notice.profileHasNoCommand", { name: p.name || p.id }));
         return;
       }
     }
     const base = vaultBasePath(this.app);
     if (!base) {
-      new Notice("Code Workbench: couldn't resolve the vault folder");
+      new Notice(t("notice.vaultFolderUnresolved"));
       return;
     }
     const ok = await launchCommand(base, command);
     if (ok) {
-      new Notice(`Code Workbench: launching ${p.name || command}…`);
+      new Notice(t("notice.launching", { name: p.name || command }));
     } else {
-      new Notice(`Code Workbench: couldn't open a terminal. Run "${command}" in ${base}`);
+      new Notice(t("notice.terminalFailed", { command, folder: base }));
     }
   }
 
@@ -1204,12 +1207,12 @@ export default class CodeWorkbenchPlugin extends Plugin {
         else await vault.create(full, content);
         count++;
       }
-      new Notice(`Code Workbench: added ${count} demo files to "${root}"`);
+      new Notice(t("notice.demoAdded", { n: count, folder: root }));
       const sample = vault.getAbstractFileByPath(`${root}/rust/sample-rust.rs`);
       if (sample instanceof TFile) await this.app.workspace.getLeaf(true).openFile(sample);
     } catch (e) {
       error("demo install failed", e);
-      new Notice("Code Workbench: couldn't add demo files");
+      new Notice(t("notice.demoFailed"));
     }
   }
 }

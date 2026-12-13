@@ -6,6 +6,7 @@
 // ones that are StreamLanguage-only today (bash, ruby, lua, swift…) and so have no error underlines.
 import { Diagnostic } from "@codemirror/lint";
 import type { Tree } from "web-tree-sitter";
+import { t } from "../i18n";
 
 const MAX_DIAGNOSTICS = 100;
 
@@ -31,7 +32,7 @@ export function collectSyntaxErrors(tree: Tree, text: string): Diagnostic[] {
         from,
         to,
         severity: "error",
-        message: node.isMissing ? `Missing "${node.type}"` : "Syntax error",
+        message: node.isMissing ? t("diagnostic.missing", { type: node.type }) : t("diagnostic.syntaxError"),
       });
       return; // don't descend into the erroneous fragment
     }

@@ -3,6 +3,7 @@
 
 import { resolveVaultFile } from "../guards";
 import { fail, ok, ToolHandler } from "../types";
+import { t } from "../../i18n";
 
 // Append (or prepend) text to a note. The diff previews old vs old+inserted for approval; on Keep the
 // change is applied with vault.process as a concatenation, so the existing body is never overwritten.
@@ -17,7 +18,7 @@ export const appendToNote: ToolHandler = async (args, ctx, signal) => {
   const preview = position === "prepend" ? content + current : current + content;
 
   const review = await ctx.approval.reviewContent(
-    { path: file.path, oldContent: current, newContent: preview, tabName: `Append ${file.path}` },
+    { path: file.path, oldContent: current, newContent: preview, tabName: t("approval.appendTab", { path: file.path }) },
     signal,
   );
   if (!review.approved) return ok({ cancelled: true });

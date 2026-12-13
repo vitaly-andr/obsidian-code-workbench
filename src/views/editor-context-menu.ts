@@ -13,6 +13,7 @@ import {
   findReferences,
 } from "@codemirror/lsp-client";
 import type { SelectionPayload } from "../context";
+import { t } from "../i18n";
 
 // The location request behind each go-to capability, used to test per-symbol relevance.
 const NAV_METHOD: Record<string, string> = {
@@ -134,11 +135,11 @@ export async function showEditorContextMenu(
   // Only the navigations that actually resolve for this symbol, in the conventional editor order. All
   // are read-only jumps; rename/code-actions (writes) stay out.
   const navItems: Array<[string, string, string, (v: EditorView) => void]> = [
-    ["definitionProvider", "Go to definition", "arrow-right-to-line", jumpToDefinition],
-    ["declarationProvider", "Go to declaration", "file-symlink", jumpToDeclaration],
-    ["typeDefinitionProvider", "Go to type definition", "shapes", jumpToTypeDefinition],
-    ["implementationProvider", "Go to implementation", "git-fork", jumpToImplementation],
-    ["referencesProvider", "Find references", "search", findReferences],
+    ["definitionProvider", t("command.goToDefinition"), "arrow-right-to-line", jumpToDefinition],
+    ["declarationProvider", t("command.goToDeclaration"), "file-symlink", jumpToDeclaration],
+    ["typeDefinitionProvider", t("command.goToTypeDefinition"), "shapes", jumpToTypeDefinition],
+    ["implementationProvider", t("command.goToImplementation"), "git-fork", jumpToImplementation],
+    ["referencesProvider", t("command.findReferences"), "search", findReferences],
   ];
   let anyNav = false;
   for (const [cap, title, icon, run] of navItems) {
@@ -150,7 +151,7 @@ export async function showEditorContextMenu(
 
   menu.addItem((item) =>
     item
-      .setTitle("Cut")
+      .setTitle(t("editorMenu.cut"))
       .setIcon("scissors")
       .setDisabled(!hasSelection || !clip)
       .onClick(() => {
@@ -162,7 +163,7 @@ export async function showEditorContextMenu(
   );
   menu.addItem((item) =>
     item
-      .setTitle("Copy")
+      .setTitle(t("editorMenu.copy"))
       .setIcon("copy")
       .setDisabled(!hasSelection || !clip)
       .onClick(() => {
@@ -171,7 +172,7 @@ export async function showEditorContextMenu(
   );
   menu.addItem((item) =>
     item
-      .setTitle("Paste")
+      .setTitle(t("editorMenu.paste"))
       .setIcon("clipboard-paste")
       .setDisabled(!clip)
       .onClick(() => {
@@ -186,7 +187,7 @@ export async function showEditorContextMenu(
   );
   menu.addItem((item) =>
     item
-      .setTitle("Select all")
+      .setTitle(t("editorMenu.selectAll"))
       .setIcon("text-select")
       .onClick(() => {
         editor.dispatch({ selection: { anchor: 0, head: state.doc.length } });
@@ -196,7 +197,7 @@ export async function showEditorContextMenu(
   menu.addSeparator();
   menu.addItem((item) =>
     item
-      .setTitle("Add selection to Claude context")
+      .setTitle(t("command.addSelectionToContext"))
       .setIcon("at-sign")
       .onClick(() => {
         const payload = opts.payload();
@@ -207,7 +208,7 @@ export async function showEditorContextMenu(
     const abs = opts.absPath;
     menu.addItem((item) =>
       item
-        .setTitle("Diff against last commit")
+        .setTitle(t("menu.diffAgainstLastCommit"))
         .setIcon("git-compare")
         .onClick(() => opts.host.openWorkingDiff(abs, opts.displayName)),
     );

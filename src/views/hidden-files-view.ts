@@ -13,6 +13,7 @@ import type { GitStatusCode } from "../git/types";
 import { ConfirmModal, RenameModal } from "./prompts";
 import { vaultBasePath } from "../util/paths";
 import { error } from "../util/log";
+import { t } from "../i18n";
 
 // Electron clipboard and shell, for the tree's right-click actions (copy path, reveal in the system
 // file manager). Null if unavailable — the items then report it. Reached the same way as openExternal.
@@ -64,7 +65,7 @@ export class HiddenFilesView extends ItemView {
   }
 
   getDisplayText(): string {
-    return "Hidden files";
+    return t("hiddenFiles.title");
   }
 
   getIcon(): string {
@@ -72,7 +73,7 @@ export class HiddenFilesView extends ItemView {
   }
 
   async onOpen(): Promise<void> {
-    this.addAction("refresh-cw", "Rescan hidden files", () => void this.refresh());
+    this.addAction("refresh-cw", t("hiddenFiles.rescan"), () => void this.refresh());
     await this.refresh();
   }
 
@@ -98,7 +99,7 @@ export class HiddenFilesView extends ItemView {
     container.empty();
     container.addClass("cw-hidden-tree", "nav-files-container");
     if (entries.length === 0) {
-      container.createDiv({ cls: "pane-empty", text: "No hidden files found." });
+      container.createDiv({ cls: "pane-empty", text: t("hiddenFiles.none") });
       return;
     }
     const root = buildHiddenTree(entries);
@@ -191,39 +192,39 @@ export class HiddenFilesView extends ItemView {
     const name = path.basename(file.rel);
     const menu = new Menu();
     menu.addItem((i) =>
-      i.setTitle("Open in new tab").setIcon("file").onClick(() => void this.host.openHiddenFile(file.abs)),
+      i.setTitle(t("hiddenFiles.openInNewTab")).setIcon("file").onClick(() => void this.host.openHiddenFile(file.abs)),
     );
     menu.addItem((i) =>
       i
-        .setTitle("Open to the right")
+        .setTitle(t("hiddenFiles.openToTheRight"))
         .setIcon("separator-vertical")
         .onClick(() => void this.host.openHiddenFile(file.abs, "split")),
     );
     menu.addSeparator();
-    menu.addItem((i) => i.setTitle("Make a copy").setIcon("copy").onClick(() => this.copyEntry(file)));
+    menu.addItem((i) => i.setTitle(t("hiddenFiles.makeACopy")).setIcon("copy").onClick(() => this.copyEntry(file)));
     menu.addSeparator();
     menu.addItem((i) =>
       i
-        .setTitle("Open in default app")
+        .setTitle(t("hiddenFiles.openInDefaultApp"))
         .setIcon("arrow-up-right")
         .onClick(() => {
           const shell = electronModule<{ openPath(p: string): Promise<string> }>("shell");
           if (shell) void shell.openPath(file.abs);
-          else new Notice("Code Workbench: opening externally is unavailable");
+          else new Notice(t("hiddenFiles.openExternallyUnavailable"));
         }),
     );
     this.addLocationItems(menu, file.abs, file.rel);
     menu.addSeparator();
     menu.addItem((i) =>
       i
-        .setTitle("Diff against last commit")
+        .setTitle(t("menu.diffAgainstLastCommit"))
         .setIcon("git-compare")
         .onClick(() => this.host.openWorkingDiffAbs(file.abs, name)),
     );
     menu.addSeparator();
-    menu.addItem((i) => i.setTitle("Rename…").setIcon("pencil").onClick(() => this.renameEntry(file)));
+    menu.addItem((i) => i.setTitle(t("hiddenFiles.rename")).setIcon("pencil").onClick(() => this.renameEntry(file)));
     menu.addItem((i) =>
-      i.setTitle("Delete").setIcon("trash").setWarning(true).onClick(() => this.deleteEntry(file)),
+      i.setTitle(t("common.delete")).setIcon("trash").setWarning(true).onClick(() => this.deleteEntry(file)),
     );
     menu.showAtMouseEvent(evt);
   }
@@ -243,25 +244,25 @@ export class HiddenFilesView extends ItemView {
   private addLocationItems(menu: Menu, abs: string, rel: string): void {
     menu.addItem((i) =>
       i
-        .setTitle("Show in system explorer")
+        .setTitle(t("hiddenFiles.showInSystemExplorer"))
         .setIcon("folder-open")
         .onClick(() => {
           const shell = electronModule<{ showItemInFolder(p: string): void }>("shell");
           if (shell) shell.showItemInFolder(abs);
-          else new Notice("Code Workbench: system explorer unavailable");
+          else new Notice(t("hiddenFiles.systemExplorerUnavailable"));
         }),
     );
-    menu.addItem((i) => i.setTitle("Copy vault path").setIcon("copy").onClick(() => this.copyText(rel)));
-    menu.addItem((i) => i.setTitle("Copy absolute path").setIcon("copy").onClick(() => this.copyText(abs)));
+    menu.addItem((i) => i.setTitle(t("hiddenFiles.copyVaultPath")).setIcon("copy").onClick(() => this.copyText(rel)));
+    menu.addItem((i) => i.setTitle(t("hiddenFiles.copyAbsolutePath")).setIcon("copy").onClick(() => this.copyText(abs)));
   }
 
   private copyText(text: string): void {
     const clip = electronModule<{ writeText(s: string): void }>("clipboard");
     if (clip) {
       clip.writeText(text);
-      new Notice("Code Workbench: path copied");
+      new Notice(t("hiddenFiles.pathCopied"));
     } else {
-      new Notice("Code Workbench: clipboard unavailable");
+      new Notice(t("hiddenFiles.clipboardUnavailable"));
     }
   }
 
@@ -279,11 +280,11 @@ export class HiddenFilesView extends ItemView {
         let target = `${dir}${stem} copy${ext}`;
         for (let n = 1; await adapter.exists(target); n++) target = `${dir}${stem} copy ${n}${ext}`;
         await adapter.copy(file.rel, target);
-        new Notice(`Code Workbench: copied to ${path.basename(target)}`);
+        new Notice(t("hiddenFiles.copiedTo", { name: path.basename(target) }));
         this.afterFsChange();
       } catch (e) {
         error("hidden file copy failed", e);
-        new Notice("Code Workbench: copy failed");
+        new Notice(t("hiddenFiles.copyFailed"));
       }
     })();
   }
@@ -295,30 +296,30 @@ export class HiddenFilesView extends ItemView {
       this.app.vault.adapter
         .rename(file.rel, newRel)
         .then(() => {
-          new Notice(`Code Workbench: renamed to ${newName}`);
+          new Notice(t("hiddenFiles.renamedTo", { name: newName }));
           this.afterFsChange();
         })
         .catch((e) => {
           error("hidden file rename failed", e);
-          new Notice("Code Workbench: rename failed");
+          new Notice(t("hiddenFiles.renameFailed"));
         });
     }).open();
   }
 
   private deleteEntry(file: HiddenEntry): void {
     const name = path.basename(file.rel);
-    new ConfirmModal(this.app, "Delete hidden file", `Move "${name}" to the trash?`, "Delete", () => {
+    new ConfirmModal(this.app, t("hiddenFiles.deleteTitle"), t("hiddenFiles.deleteMessage", { name }), t("common.delete"), () => {
       const adapter = this.app.vault.adapter;
       adapter
         .trashSystem(file.rel)
         .then((ok) => (ok ? undefined : adapter.trashLocal(file.rel)))
         .then(() => {
-          new Notice(`Code Workbench: deleted ${name}`);
+          new Notice(t("hiddenFiles.deleted", { name }));
           this.afterFsChange();
         })
         .catch((e) => {
           error("hidden file delete failed", e);
-          new Notice("Code Workbench: delete failed");
+          new Notice(t("hiddenFiles.deleteFailed"));
         });
     }).open();
   }

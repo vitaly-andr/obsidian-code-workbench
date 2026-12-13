@@ -30,6 +30,7 @@ import { treeSitterExtensions } from "../treesitter/tree-extensions";
 import { loadBlame, resolveRepository } from "../git/log";
 import type { GrammarLoader } from "../treesitter/loader";
 import type { FormatService } from "../format/format-service";
+import { t } from "../i18n";
 // A dependency-free pure module (no CM/Obsidian import) — reused here for the 008 outline "jump to
 // symbol" position mapping, same cost as the other eager util imports above.
 import { lspPositionToOffset, type LspPosition } from "../lsp/offsets";
@@ -292,14 +293,14 @@ export class CodeView extends TextFileView implements SelectionProvider {
   // and tooltip reflect the current state and the server's origin.
   private showLspStatus(status: LspStatus): void {
     const label: Record<LspStatus["state"], string> = {
-      starting: "Language server: starting…",
-      ready: "Language server: connected",
-      restarting: "Language server: reconnecting…",
-      failed: "Language server: unavailable",
-      disposed: "Language server: stopped",
-      "no-server": "Language server: none found",
-      disabled: "Language server: off",
-      "attached-elsewhere": "Language server: active in another view",
+      starting: t("lspStatus.starting"),
+      ready: t("lspStatus.ready"),
+      restarting: t("lspStatus.restarting"),
+      failed: t("lspStatus.failed"),
+      disposed: t("lspStatus.disposed"),
+      "no-server": t("lspStatus.noServer"),
+      disabled: t("lspStatus.disabled"),
+      "attached-elsewhere": t("lspStatus.attachedElsewhere"),
     };
     const icon: Record<LspStatus["state"], string> = {
       starting: "loader",

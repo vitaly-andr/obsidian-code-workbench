@@ -5,6 +5,7 @@ import { ItemView, WorkspaceLeaf } from "obsidian";
 import { EditorState } from "@codemirror/state";
 import { MergeView } from "@codemirror/merge";
 import { extensionOf } from "../util/languages";
+import { t } from "../i18n";
 import { indentGuides, languageExtension, obsidianEditorTheme, obsidianHighlighting } from "./cm-theme";
 import { GIT_DIFF_VIEW_TYPE } from "./view-types";
 
@@ -31,7 +32,7 @@ export class GitDiffView extends ItemView {
   }
 
   getDisplayText(): string {
-    return this.data?.title ?? "Commit diff";
+    return this.data?.title ?? t("diff.commitDiff");
   }
 
   getIcon(): string {

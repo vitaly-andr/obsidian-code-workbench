@@ -2,6 +2,7 @@
 // Copyright 2026 Vitaly Andrianov. See LICENSE.
 
 import { execFile } from "child_process";
+import { t } from "../i18n";
 import type {
   BlameLine,
   BranchIdentity,
@@ -54,7 +55,7 @@ export function parseBranch(input: {
   shortId: string | null; // trimmed `rev-parse --short HEAD`, when detached
 }): BranchIdentity {
   if (input.repoState === "not-a-repo" || input.repoState === "unreadable") {
-    return { kind: "none", label: "no git" };
+    return { kind: "none", label: t("statusbar.noGit") };
   }
   // symbolic-ref resolves the branch name even for an unborn branch (empty repo).
   if (input.symbolicRefCode === 0 && input.symbolicRef) {
@@ -63,7 +64,7 @@ export function parseBranch(input: {
   if (input.shortId) {
     return { kind: "detached", label: `@${input.shortId}` };
   }
-  return { kind: "none", label: "no git" };
+  return { kind: "none", label: t("statusbar.noGit") };
 }
 
 // Read the current branch (or detached id) for an already-resolved repository.

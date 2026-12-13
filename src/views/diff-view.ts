@@ -5,6 +5,7 @@ import { ItemView, WorkspaceLeaf } from "obsidian";
 import { EditorState } from "@codemirror/state";
 import { MergeView } from "@codemirror/merge";
 import { extensionOf } from "../util/languages";
+import { t } from "../i18n";
 import { indentGuides, languageExtension, obsidianEditorTheme, obsidianHighlighting } from "./cm-theme";
 import { DIFF_VIEW_TYPE } from "./view-types";
 
@@ -33,7 +34,7 @@ export class DiffView extends ItemView {
   }
 
   getDisplayText(): string {
-    return this.request?.tabName ?? "Proposed changes";
+    return this.request?.tabName ?? t("diff.proposedChanges");
   }
 
   getIcon(): string {
@@ -59,9 +60,9 @@ export class DiffView extends ItemView {
     root.addClass("code-workbench-diff");
 
     const bar = root.createDiv({ cls: "code-workbench-diff-bar" });
-    bar.createSpan({ text: `Claude proposes changes to ${req.oldFilePath}` });
-    const keep = bar.createEl("button", { text: "Keep", cls: "mod-cta" });
-    const reject = bar.createEl("button", { text: "Reject", cls: "mod-warning" });
+    bar.createSpan({ text: t("diff.proposes", { path: req.oldFilePath }) });
+    const keep = bar.createEl("button", { text: t("diff.keep"), cls: "mod-cta" });
+    const reject = bar.createEl("button", { text: t("diff.reject"), cls: "mod-warning" });
     keep.onclick = () => this.decide(true);
     reject.onclick = () => this.decide(false);
 
@@ -89,7 +90,7 @@ export class DiffView extends ItemView {
         const b = createEl("button", { cls: "cw-revert-reject", text: "✕" });
         // aria-label alone: Obsidian renders its own styled tooltip from it. Setting `title` too
         // would also trigger the native browser tooltip — two tooltips on hover.
-        b.setAttribute("aria-label", "Reject this change");
+        b.setAttribute("aria-label", t("diff.rejectThisChange"));
         return b;
       },
     });

@@ -8,6 +8,7 @@ import type { LspController, WorkspaceSymbolItem } from "../lsp";
 import { kindLabel } from "../lsp/outline";
 import { CodeView } from "./code-view";
 import { fromFileUri, vaultPathForAbsolute } from "../util/paths";
+import { t } from "../i18n";
 
 // What the palette needs from the plugin, kept narrow (same shape as OutlineHost) to avoid a
 // plugin <-> view import cycle. `ensureLspController` is the plugin's existing lazy-load seam
@@ -37,8 +38,8 @@ export class WorkspaceSymbolsModal extends SuggestModal<WorkspaceSymbolItem> {
     private readonly host: WorkspaceSymbolsHost,
   ) {
     super(app);
-    this.setPlaceholder("Search workspace symbols…");
-    this.emptyStateText = "No language server with workspace symbols is connected.";
+    this.setPlaceholder(t("symbols.placeholder"));
+    this.emptyStateText = t("symbols.noServer");
   }
 
   async getSuggestions(query: string): Promise<WorkspaceSymbolItem[]> {
@@ -58,9 +59,9 @@ export class WorkspaceSymbolsModal extends SuggestModal<WorkspaceSymbolItem> {
     if (items.length === 0) {
       this.emptyStateText = controller.hasWorkspaceSymbolProvider()
         ? query
-          ? `No symbols match "${query}".`
-          : "Type to search project symbols."
-        : "No language server with workspace symbols is connected.";
+          ? t("symbols.noMatch", { query })
+          : t("symbols.typeToSearch")
+        : t("symbols.noServer");
     }
     return items;
   }
@@ -104,7 +105,7 @@ export class WorkspaceSymbolsModal extends SuggestModal<WorkspaceSymbolItem> {
     const rel = abs !== null ? vaultPathForAbsolute(this.app, abs) : null;
     const file = rel !== null ? this.app.vault.getAbstractFileByPath(rel) : null;
     if (!(file instanceof TFile)) {
-      new Notice("Code Workbench: this symbol's file is outside the vault");
+      new Notice(t("symbols.outsideVault"));
       return;
     }
     const leaf = this.app.workspace.getLeaf(false);

@@ -2,6 +2,7 @@
 // Copyright 2026 Vitaly Andrianov. See LICENSE.
 
 import { App, Modal, Notice, Setting } from "obsidian";
+import { t } from "../i18n";
 
 // A small text-prompt modal (Obsidian ships no generic prompt). Used to rename a hidden file.
 export class RenameModal extends Modal {
@@ -17,12 +18,12 @@ export class RenameModal extends Modal {
   }
 
   onOpen(): void {
-    this.titleEl.setText("Rename");
+    this.titleEl.setText(t("common.rename"));
     let inputEl: HTMLInputElement | null = null;
-    new Setting(this.contentEl).setName("New name").addText((t) => {
-      inputEl = t.inputEl;
-      t.setValue(this.value).onChange((v) => (this.value = v));
-      t.inputEl.addEventListener("keydown", (e) => {
+    new Setting(this.contentEl).setName(t("prompt.newName")).addText((input) => {
+      inputEl = input.inputEl;
+      input.setValue(this.value).onChange((v) => (this.value = v));
+      input.inputEl.addEventListener("keydown", (e) => {
         if (e.key === "Enter") {
           e.preventDefault();
           this.submit();
@@ -30,8 +31,8 @@ export class RenameModal extends Modal {
       });
     });
     new Setting(this.contentEl)
-      .addButton((b) => b.setButtonText("Cancel").onClick(() => this.close()))
-      .addButton((b) => b.setCta().setButtonText("Rename").onClick(() => this.submit()));
+      .addButton((b) => b.setButtonText(t("common.cancel")).onClick(() => this.close()))
+      .addButton((b) => b.setCta().setButtonText(t("common.rename")).onClick(() => this.submit()));
     // Focus and select the name (minus extension would be nicer, but keep it simple/robust).
     window.setTimeout(() => inputEl?.focus(), 0);
   }
@@ -45,7 +46,7 @@ export class RenameModal extends Modal {
     // Rename only changes the name within the same folder; a path separator would move the file (and,
     // unnormalized, could escape it). Reject it and let the user correct the input.
     if (v.includes("/") || v.includes("\\")) {
-      new Notice("Code Workbench: a name can't contain a path separator");
+      new Notice(t("prompt.pathSeparator"));
       return;
     }
     this.close();
@@ -73,7 +74,7 @@ export class ConfirmModal extends Modal {
     this.titleEl.setText(this.title);
     this.contentEl.createEl("p", { text: this.message });
     new Setting(this.contentEl)
-      .addButton((b) => b.setButtonText("Cancel").onClick(() => this.close()))
+      .addButton((b) => b.setButtonText(t("common.cancel")).onClick(() => this.close()))
       // setWarning() (red) works back to minAppVersion 1.7.2; setDestructive() is @since 1.13.0.
       .addButton((b) =>
         b

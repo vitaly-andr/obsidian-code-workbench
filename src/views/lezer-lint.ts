@@ -8,6 +8,7 @@
 import { Extension } from "@codemirror/state";
 import { syntaxTree } from "@codemirror/language";
 import { Diagnostic, linter, lintGutter } from "@codemirror/lint";
+import { t } from "../i18n";
 
 const MAX_DIAGNOSTICS = 100;
 
@@ -19,7 +20,7 @@ const lezerSyntaxLinter = linter(
       if (!node.type.isError || diagnostics.length >= MAX_DIAGNOSTICS) return;
       // Zero-width error nodes (a missing token) get a 1-char span so the underline shows.
       const to = node.to > node.from ? node.to : Math.min(node.from + 1, docLength);
-      diagnostics.push({ from: node.from, to, severity: "error", message: "Syntax error" });
+      diagnostics.push({ from: node.from, to, severity: "error", message: t("diagnostic.syntaxError") });
     });
     return diagnostics;
   },

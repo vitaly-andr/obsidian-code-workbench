@@ -3,6 +3,7 @@
 
 import { ItemView, WorkspaceLeaf } from "obsidian";
 import { vaultBasePath } from "../util/paths";
+import { t } from "../i18n";
 import { loadCommitDetail, loadFileDiff, loadCommits, resolveRepository } from "../git/log";
 import { layoutGraph } from "../git-graph/layout";
 import type { GraphModel } from "../git-graph/layout.types";
@@ -59,7 +60,7 @@ export class GitGraphView extends ItemView {
   }
 
   getDisplayText(): string {
-    return "Git graph";
+    return t("gitGraph.title");
   }
 
   getIcon(): string {
@@ -73,17 +74,17 @@ export class GitGraphView extends ItemView {
   async refresh(): Promise<void> {
     try {
       const base = vaultBasePath(this.app);
-      if (!base) return this.renderMessage("Could not resolve the vault folder.");
+      if (!base) return this.renderMessage(t("gitGraph.noVaultFolder"));
       const repo = await resolveRepository(base);
       this.repo = repo.state === "ok" ? repo : null;
-      if (repo.state === "not-a-repo") return this.renderMessage("This vault is not a git repository.");
-      if (repo.state === "unreadable") return this.renderMessage("Could not read git history.");
-      if (repo.state === "empty") return this.renderMessage("No commits yet.");
+      if (repo.state === "not-a-repo") return this.renderMessage(t("gitGraph.notARepo"));
+      if (repo.state === "unreadable") return this.renderMessage(t("gitGraph.unreadable"));
+      if (repo.state === "empty") return this.renderMessage(t("gitGraph.noCommits"));
       const { commits } = await loadCommits(repo);
-      if (commits.length === 0) return this.renderMessage("No commits yet.");
+      if (commits.length === 0) return this.renderMessage(t("gitGraph.noCommits"));
       this.renderGraph(commits, layoutGraph(commits, pickTrunkTip(commits)));
     } catch (e) {
-      this.renderMessage(`Git graph error: ${e instanceof Error ? e.message : String(e)}`);
+      this.renderMessage(t("gitGraph.error", { message: e instanceof Error ? e.message : String(e) }));
     }
   }
 
@@ -153,7 +154,7 @@ export class GitGraphView extends ItemView {
 
     // Detail pane: branches + changed files for the selected commit.
     this.detailEl = root.createDiv({ cls: "cw-gg-detail" });
-    this.detailEl.createDiv({ cls: "pane-empty", text: "Select a commit to see its files." });
+    this.detailEl.createDiv({ cls: "pane-empty", text: t("gitGraph.selectCommit") });
   }
 
   private selectCommit(rowEl: HTMLElement, hash: string): void {
@@ -168,19 +169,19 @@ export class GitGraphView extends ItemView {
     const repo = this.repo;
     if (!detail || !repo) return;
     detail.empty();
-    detail.createDiv({ cls: "pane-empty", text: "Loading…" });
+    detail.createDiv({ cls: "pane-empty", text: t("gitGraph.loading") });
     const d = await loadCommitDetail(repo, hash);
     if (this.detailEl !== detail) return; // a refresh replaced the pane meanwhile
     detail.empty();
 
     const branches = detail.createDiv({ cls: "cw-gg-detail-branches" });
-    branches.createSpan({ cls: "cw-gg-detail-label", text: "On:" });
-    if (d.branches.length === 0) branches.createSpan({ cls: "cw-gg-detail-label", text: "(no branch)" });
+    branches.createSpan({ cls: "cw-gg-detail-label", text: t("gitGraph.on") });
+    if (d.branches.length === 0) branches.createSpan({ cls: "cw-gg-detail-label", text: t("gitGraph.noBranch") });
     for (const b of d.branches) branches.createSpan({ cls: "cw-gg-ref cw-gg-ref-branch", text: b });
 
     const files = detail.createDiv({ cls: "cw-gg-detail-files" });
     if (d.files.length === 0) {
-      files.createDiv({ cls: "pane-empty", text: "No file changes." });
+      files.createDiv({ cls: "pane-empty", text: t("gitGraph.noFileChanges") });
       return;
     }
     for (const f of d.files) {

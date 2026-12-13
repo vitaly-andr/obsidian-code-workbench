@@ -5,6 +5,7 @@ import { IdeContext } from "../context";
 import { McpResult, textBlock } from "../protocol/mcp";
 import { ERROR_CODES, RpcError } from "../protocol/errors";
 import { vaultPathForAbsolute } from "../util/paths";
+import { t } from "../i18n";
 
 // §8: blocking diff. Keep -> two text blocks (FILE_SAVED + final contents);
 // Reject -> one block (DIFF_REJECTED). Cancellation throws CancelledError from the
@@ -30,7 +31,7 @@ export async function openDiff(
   }
   const tabName = typeof args.tab_name === "string" && args.tab_name.length > 0
     ? args.tab_name
-    : "Proposed changes";
+    : t("diff.proposedChanges");
 
   const result = await ctx.diffs.openDiff({ oldFilePath, newContents, tabName }, signal);
   if (result.kept) {
