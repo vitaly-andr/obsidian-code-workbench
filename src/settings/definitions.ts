@@ -104,6 +104,20 @@ export function buildSettingDefinitions(plugin: CodeWorkbenchPlugin, host: Setti
       control: { type: "toggle", key: "gitBlame" },
     },
     {
+      name: "Show Launch Claude in the status bar",
+      desc:
+        'Show the "Launch Claude" button in the status bar. Turn it off to hide it; the "Launch Claude in terminal" ' +
+        "command stays available in the command palette.",
+      aliases: ["launcher", "claude button", "toolbar"],
+      control: { type: "toggle", key: "showLaunchStatus" },
+    },
+    {
+      name: "Show git branch in the status bar",
+      desc: "Show the current git branch in the status bar. Turn it off to hide it; the plugin then stops reading git for it.",
+      aliases: ["current branch", "toolbar"],
+      control: { type: "toggle", key: "showGitBranchStatus" },
+    },
+    {
       name: "Git status in the explorer",
       desc:
         'Mark changed files in the file explorer, like VS Code: a modified file is tinted with an "M", ' +

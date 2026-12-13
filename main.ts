@@ -75,6 +75,10 @@ interface CodeWorkbenchSettings {
   indentGuides: boolean;
   // Show the author/commit of the current line as an inline git blame annotation in the editor.
   gitBlame: boolean;
+  // Show the "Launch Claude" launcher in the status bar. The palette command stays available.
+  showLaunchStatus: boolean;
+  // Show the current git branch in the status bar.
+  showGitBranchStatus: boolean;
   // Show Material file/folder icons in the explorer. SVGs download on first use.
   fileIcons: boolean;
   // VS Code-style git status in the explorer: tint changed files/folders and badge them (M/A/D/R/U).
@@ -97,6 +101,8 @@ const DEFAULT_SETTINGS: CodeWorkbenchSettings = {
   treeSitter: true,
   indentGuides: true,
   gitBlame: true,
+  showLaunchStatus: true,
+  showGitBranchStatus: true,
   fileIcons: true,
   gitDecorations: true,
   vaultTools: false,
@@ -189,6 +195,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
     this.statusEl.addClass("mod-clickable");
     this.registerDomEvent(this.statusEl, "click", () => void this.launchProfile());
     this.registerDomEvent(this.statusEl, "contextmenu", (e) => this.showLaunchProfileMenu(e));
+    this.statusEl.toggleVisibility(this.settings.showLaunchStatus);
     this.refreshStatus();
     this.addSettingTab(new CodeWorkbenchSettingTab(this.app, this));
 
@@ -214,6 +221,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
     // events, never on a timer.
     this.gitBranchEl = this.addStatusBarItem();
     this.gitBranchEl.addClass("cw-gitbranch");
+    this.gitBranchEl.toggleVisibility(this.settings.showGitBranchStatus);
     this.registerDomEvent(window, "focus", () => this.scheduleGitBranchRefresh());
     this.registerEvent(this.app.workspace.on("active-leaf-change", () => this.scheduleGitBranchRefresh()));
     this.registerEvent(this.app.workspace.on("file-open", () => this.scheduleGitBranchRefresh()));
@@ -984,7 +992,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
   }
 
   private async refreshGitBranch(): Promise<void> {
-    if (!this.gitBranchEl) return;
+    if (!this.gitBranchEl || !this.settings.showGitBranchStatus) return;
     const base = vaultBasePath(this.app);
     if (!base) {
       this.setGitBranch({ kind: "none", label: "no git", dirty: false });
@@ -1104,6 +1112,15 @@ export default class CodeWorkbenchPlugin extends Plugin {
       this.gitWatchDispose?.();
       this.gitWatchDispose = null;
     });
+  }
+
+  setLaunchStatusVisible(on: boolean): void {
+    this.statusEl?.toggleVisibility(on);
+  }
+
+  setGitBranchStatusVisible(on: boolean): void {
+    this.gitBranchEl?.toggleVisibility(on);
+    if (on) void this.refreshGitBranch();
   }
 
   refreshStatus(): void {
@@ -1275,6 +1292,12 @@ class CodeWorkbenchSettingTab extends PluginSettingTab {
         break;
       case "gitBlame":
         this.plugin.refreshAllBlame();
+        break;
+      case "showLaunchStatus":
+        this.plugin.setLaunchStatusVisible(on);
+        break;
+      case "showGitBranchStatus":
+        this.plugin.setGitBranchStatusVisible(on);
         break;
       case "gitDecorations":
         this.plugin.setGitDecorations(on);
