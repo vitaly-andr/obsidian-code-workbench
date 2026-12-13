@@ -40,6 +40,7 @@
 - **Works with any model.** It speaks the Claude Code CLI protocol, not a model API, so it runs with Claude, Kimi, GLM, DeepSeek, or any Anthropic-compatible endpoint you use through the CLI.
 - **Launch Claude in one click.** Start the CLI in your vault from the status bar or settings; it opens your terminal in the right folder. Launch profiles run the same CLI on a Kimi or GLM subscription instead: paste an API key and the plugin writes the wrapper script — see [Launch profiles](#launch-profiles).
 - **Vault tools for Claude.** Turn it on to let Claude read and maintain the vault through model-callable tools (backlinks, search, frontmatter, link-preserving rename, trash delete), with every write shown for your approval. See [Vault tools for Claude](#vault-tools-for-claude).
+- **English and Brazilian Portuguese interface.** The plugin follows the language Obsidian is set to; every Portuguese variant uses Brazilian Portuguese, and any other language shows English. See [Interface language](#interface-language).
 
 ## Git review
 
@@ -220,6 +221,12 @@ Safety: the server binds to loopback only, requires a per-session bearer token (
 The plugin runs a loopback WebSocket server and writes a discovery lock file to `~/.claude/ide/<port>.lock` (honoring `CLAUDE_CONFIG_DIR`). The CLI reads that file, connects with a per-session token, and speaks JSON-RPC 2.0 / MCP. On an accepted diff the plugin returns the approved content and the CLI performs the write, so there is a single writer and no race.
 
 The optional vault-tools integration is a second, separate MCP server over loopback HTTP with its own per-session token. It runs only while **Vault tools (Claude)** is on, and its token store stays in the plugin's data folder, not in the editor's discovery directory.
+
+## Interface language
+
+The interface (settings, commands, notices, menus, the status bar and the panels) is in English or Brazilian Portuguese, chosen by Obsidian's language setting when the plugin loads; changing it needs an Obsidian restart. The descriptions of the MCP tools, which the model reads, and the log messages stay in English.
+
+To add a language, copy `src/i18n/en.ts` to `src/i18n/<code>.ts`, translate the values (keep the keys and the `{placeholders}`), and register it in `src/i18n/index.ts`. `npm test` fails if a language is missing a key or uses different placeholders.
 
 ## Everything is optional
 
