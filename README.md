@@ -49,6 +49,8 @@ Review what the AI committed without leaving Obsidian. The branch shows in the s
 
 <img src="docs/git-branch.png" alt="The current git branch in the status bar, colored by working-tree status" width="100%">
 
+Both status-bar items can be hidden in settings with **Show Launch Claude in the status bar** (`showLaunchStatus`) and **Show git branch in the status bar** (`showGitBranchStatus`); both are on by default, and the **Launch Claude in terminal** command stays in the palette.
+
 **Branch graph.** A sidebar panel draws history as a branch graph: newest first, a lane per branch, merge and branch edges, ref labels. Click a commit to see the branches that contain it and the files it changed; click a file for a read-only side-by-side diff.
 
 <img src="docs/git-graph-panel.png" alt="Repository history drawn as a branch graph in a sidebar panel" width="100%">
