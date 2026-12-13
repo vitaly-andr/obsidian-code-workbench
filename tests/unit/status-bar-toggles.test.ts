@@ -32,7 +32,7 @@ import { buildSettingDefinitions } from "../../src/settings";
 
 interface FakeEl {
   visible: boolean;
-  toggleVisibility(on: boolean): void;
+  toggle(on: boolean): void;
   empty(): void;
   classList: { remove(...c: string[]): void; add(...c: string[]): void };
   createSpan(): FakeEl;
@@ -44,7 +44,7 @@ interface FakeEl {
 function fakeEl(): FakeEl {
   const el: FakeEl = {
     visible: true,
-    toggleVisibility(on) {
+    toggle(on) {
       el.visible = on;
     },
     empty() {},

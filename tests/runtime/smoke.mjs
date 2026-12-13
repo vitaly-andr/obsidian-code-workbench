@@ -93,7 +93,7 @@ function statusBarItem() {
     addClass() {},
     removeClass() {},
     toggleClass() {},
-    toggleVisibility() {},
+    toggle() {},
     setText() {},
     setAttr() {},
     setAttribute() {},

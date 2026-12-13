@@ -195,7 +195,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
     this.statusEl.addClass("mod-clickable");
     this.registerDomEvent(this.statusEl, "click", () => void this.launchProfile());
     this.registerDomEvent(this.statusEl, "contextmenu", (e) => this.showLaunchProfileMenu(e));
-    this.statusEl.toggleVisibility(this.settings.showLaunchStatus);
+    this.statusEl.toggle(this.settings.showLaunchStatus);
     this.refreshStatus();
     this.addSettingTab(new CodeWorkbenchSettingTab(this.app, this));
 
@@ -221,7 +221,7 @@ export default class CodeWorkbenchPlugin extends Plugin {
     // events, never on a timer.
     this.gitBranchEl = this.addStatusBarItem();
     this.gitBranchEl.addClass("cw-gitbranch");
-    this.gitBranchEl.toggleVisibility(this.settings.showGitBranchStatus);
+    this.gitBranchEl.toggle(this.settings.showGitBranchStatus);
     this.registerDomEvent(window, "focus", () => this.scheduleGitBranchRefresh());
     this.registerEvent(this.app.workspace.on("active-leaf-change", () => this.scheduleGitBranchRefresh()));
     this.registerEvent(this.app.workspace.on("file-open", () => this.scheduleGitBranchRefresh()));
@@ -1115,11 +1115,11 @@ export default class CodeWorkbenchPlugin extends Plugin {
   }
 
   setLaunchStatusVisible(on: boolean): void {
-    this.statusEl?.toggleVisibility(on);
+    this.statusEl?.toggle(on);
   }
 
   setGitBranchStatusVisible(on: boolean): void {
-    this.gitBranchEl?.toggleVisibility(on);
+    this.gitBranchEl?.toggle(on);
     if (on) void this.refreshGitBranch();
   }
 
