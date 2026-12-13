@@ -5,6 +5,7 @@ import { App, Modal, Setting } from "obsidian";
 import { DiffManager } from "../diff-manager";
 import { absoluteForVaultPath } from "../util/paths";
 import { Approval } from "./types";
+import { t } from "../i18n";
 
 // User approval for vault mutations. Content changes (create/append/frontmatter) reuse the existing
 // Keep/Reject diff view; rename/delete use a small confirm modal. A rejected or closed prompt leaves
@@ -54,7 +55,7 @@ class ConfirmModal extends Modal {
     this.titleEl.setText(this.opts.title);
     this.contentEl.createEl("p", { text: this.opts.message });
     new Setting(this.contentEl)
-      .addButton((b) => b.setButtonText("Cancel").onClick(() => this.decide(false)))
+      .addButton((b) => b.setButtonText(t("common.cancel")).onClick(() => this.decide(false)))
       .addButton((b) => {
         b.setButtonText(this.opts.cta).setCta().onClick(() => this.decide(true));
         if (this.opts.destructive) b.setWarning();

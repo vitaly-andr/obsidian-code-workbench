@@ -4,6 +4,7 @@
 import { parseYaml, stringifyYaml } from "obsidian";
 import { resolveVaultFile } from "../guards";
 import { fail, ok, ToolHandler } from "../types";
+import { t } from "../../i18n";
 
 // Parse the frontmatter object the user approved out of the (possibly edited) diff content.
 function frontmatterFromApproved(content: string): Record<string, unknown> | null {
@@ -44,7 +45,7 @@ export const updateFrontmatter: ToolHandler = async (args, ctx, signal) => {
   const preview = fmPos ? `${block}${current.slice(fmPos.end.offset).replace(/^\r?\n/, "")}` : `${block}${current}`;
 
   const review = await ctx.approval.reviewContent(
-    { path: file.path, oldContent: current, newContent: preview, tabName: `Frontmatter ${file.path}` },
+    { path: file.path, oldContent: current, newContent: preview, tabName: t("approval.frontmatterTab", { path: file.path }) },
     signal,
   );
   if (!review.approved) return ok({ cancelled: true });

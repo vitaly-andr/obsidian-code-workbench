@@ -3,6 +3,7 @@
 
 import { App, FuzzySuggestModal } from "obsidian";
 import type { LaunchProfile } from "../util/launch-profiles";
+import { t } from "../i18n";
 
 // Palette picker for the "Launch agent profile…" command. Selection routes through the
 // injected callback (the plugin's single launchProfile entry point).
@@ -13,7 +14,7 @@ export class LaunchProfileModal extends FuzzySuggestModal<LaunchProfile> {
     private readonly onPick: (profile: LaunchProfile) => void,
   ) {
     super(app);
-    this.setPlaceholder("Launch agent profile…");
+    this.setPlaceholder(t("launchPicker.placeholder"));
   }
 
   getItems(): LaunchProfile[] {

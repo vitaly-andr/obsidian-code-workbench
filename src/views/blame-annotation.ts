@@ -7,6 +7,7 @@
 import { Decoration, DecorationSet, EditorView, WidgetType } from "@codemirror/view";
 import { Extension, StateEffect, StateField } from "@codemirror/state";
 import type { BlameLine } from "../git/types";
+import { t } from "../i18n";
 
 // Replace the editor's blame data (null clears it). CodeView dispatches this after `git blame`.
 export const setBlame = StateEffect.define<readonly BlameLine[] | null>();
@@ -24,22 +25,22 @@ const blameData = StateField.define<readonly BlameLine[] | null>({
 // passed in (epoch ms) so the formatting is pure and unit-testable.
 export function relativeAge(epochSec: number, now: number): string {
   const s = Math.max(0, Math.floor(now / 1000) - epochSec);
-  if (s < 60) return "just now";
+  if (s < 60) return t("blame.justNow");
   const m = Math.floor(s / 60);
-  if (m < 60) return `${m}m`;
+  if (m < 60) return t("blame.minutes", { n: m });
   const h = Math.floor(m / 60);
-  if (h < 24) return `${h}h`;
+  if (h < 24) return t("blame.hours", { n: h });
   const d = Math.floor(h / 24);
-  if (d < 7) return `${d}d`;
-  if (d < 30) return `${Math.floor(d / 7)}w`;
-  if (d < 365) return `${Math.floor(d / 30)}mo`;
-  return `${Math.floor(d / 365)}y`;
+  if (d < 7) return t("blame.days", { n: d });
+  if (d < 30) return t("blame.weeks", { n: Math.floor(d / 7) });
+  if (d < 365) return t("blame.months", { n: Math.floor(d / 30) });
+  return t("blame.years", { n: Math.floor(d / 365) });
 }
 
 // The annotation text for one line, led by the commit's short hash (as `git blame` does).
 // Uncommitted edits read as a plain marker (no commit yet, so no hash).
 export function annotationText(entry: BlameLine, now: number): string {
-  if (entry.uncommitted) return "You · uncommitted";
+  if (entry.uncommitted) return t("blame.uncommitted");
   const sum = entry.summary.length > 50 ? entry.summary.slice(0, 49) + "…" : entry.summary;
   return `${entry.hash.slice(0, 7)} · ${entry.author} · ${relativeAge(entry.epoch, now)} · ${sum}`;
 }

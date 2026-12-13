@@ -3,6 +3,7 @@
 
 import { scopeVaultPath } from "../guards";
 import { fail, ok, ToolHandler } from "../types";
+import { t } from "../../i18n";
 
 // Create a new note. Previews the proposed file as a diff (empty -> content, editable), then writes
 // via vault.create after approval. Refuses to overwrite an existing file; vault-scoped.
@@ -14,7 +15,7 @@ export const createNote: ToolHandler = async (args, ctx, signal) => {
 
   const content = typeof args.content === "string" ? args.content : "";
   const review = await ctx.approval.reviewContent(
-    { path: scoped, oldContent: "", newContent: content, tabName: `Create ${scoped}` },
+    { path: scoped, oldContent: "", newContent: content, tabName: t("approval.createTab", { path: scoped }) },
     signal,
   );
   if (!review.approved) return ok({ cancelled: true });

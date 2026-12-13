@@ -7,6 +7,7 @@ import { EditorState, Extension } from "@codemirror/state";
 import { EditorView, highlightActiveLine, keymap, lineNumbers } from "@codemirror/view";
 import { defaultKeymap, history, historyKeymap, indentWithTab } from "@codemirror/commands";
 import { error } from "../util/log";
+import { t } from "../i18n";
 import { toFileUri, vaultPathForAbsolute } from "../util/paths";
 import { languageExtension, obsidianEditorTheme, obsidianHighlighting } from "./cm-theme";
 import { HIDDEN_FILE_VIEW_TYPE } from "./view-types";
@@ -57,7 +58,7 @@ export class HiddenFileView extends ItemView implements SelectionProvider {
   }
 
   getDisplayText(): string {
-    return this.filePath ? path.basename(this.filePath) : "Hidden file";
+    return this.filePath ? path.basename(this.filePath) : t("hiddenFile.title");
   }
 
   getIcon(): string {
@@ -66,7 +67,7 @@ export class HiddenFileView extends ItemView implements SelectionProvider {
 
   async onOpen(): Promise<void> {
     // A visible Save control: hidden files are not auto-saved, and a keyboard-only Mod+S is easy to miss.
-    this.addAction("save", "Save hidden file", () => void this.save());
+    this.addAction("save", t("hiddenFile.save"), () => void this.save());
     // Right-click menu: Obsidian's editor-menu never fires for this non-TFile view, so build our own.
     this.registerDomEvent(this.contentEl, "contextmenu", (evt) => this.showContextMenu(evt));
   }
@@ -115,7 +116,7 @@ export class HiddenFileView extends ItemView implements SelectionProvider {
         window.setTimeout(() => this.refreshTitle(), 0);
       } else {
         error("hidden file outside the vault refused", state.path);
-        new Notice("Code Workbench: that file is outside the vault");
+        new Notice(t("notice.fileOutsideVault"));
       }
     }
     return super.setState(state, result);
@@ -125,7 +126,7 @@ export class HiddenFileView extends ItemView implements SelectionProvider {
     const rel = this.relInVault(absPath);
     if (rel === null) {
       error("hidden file outside the vault refused", absPath);
-      new Notice("Code Workbench: that file is outside the vault");
+      new Notice(t("notice.fileOutsideVault"));
       return;
     }
     let data = "";
@@ -133,7 +134,7 @@ export class HiddenFileView extends ItemView implements SelectionProvider {
       data = await this.app.vault.adapter.read(rel);
     } catch (e) {
       error("hidden file read failed", e);
-      new Notice(`Code Workbench: could not read ${absPath}`);
+      new Notice(t("hiddenFile.readFailed", { path: absPath }));
       return;
     }
     this.renderEditor(absPath, data);
@@ -205,17 +206,17 @@ export class HiddenFileView extends ItemView implements SelectionProvider {
     // Re-check on write: never overwrite a file outside the vault, even if filePath was set somehow.
     const rel = this.relInVault(this.filePath);
     if (rel === null) {
-      new Notice("Code Workbench: refusing to save outside the vault");
+      new Notice(t("hiddenFile.refuseSave"));
       return;
     }
     const content = this.editor.state.doc.toString();
     try {
       await this.app.vault.adapter.write(rel, content);
-      new Notice(`Code Workbench: saved ${path.basename(this.filePath)}`);
+      new Notice(t("hiddenFile.saved", { name: path.basename(this.filePath) }));
       this.host.onSaved();
     } catch (e) {
       error("hidden file save failed", e);
-      new Notice(`Code Workbench: could not save ${path.basename(this.filePath)}`);
+      new Notice(t("hiddenFile.saveFailed", { name: path.basename(this.filePath) }));
     }
   }
 

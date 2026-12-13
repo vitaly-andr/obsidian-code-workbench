@@ -11,6 +11,7 @@
 // UI can show human-readable model names and context sizes.
 import { promises as fs } from "fs";
 import * as path from "path";
+import { t } from "../i18n";
 
 export interface BackendModel {
   name: string;
@@ -64,7 +65,7 @@ export const BACKEND_PRESETS: Record<string, BackendPreset> = {
     baseUrl: "https://api.kimi.com/coding/",
     consoleUrl: "https://www.kimi.com/code/console",
     consoleName: "Kimi Code Console",
-    tagline: "Run Claude Code on your Kimi subscription — paste the API key, no script to write.",
+    tagline: t("backend.kimi.tagline"),
     // User-confirmed tier mapping (2026-07-19): session starts on K2.7 standard; fable = K3 1M
     // (hardest/longest tasks); opus = K3 256K (complex reasoning); sonnet = K2.7 HighSpeed (what
     // `/model sonnet` switches to); haiku = K2.7 standard (k2.6 isn't a selectable id here).
@@ -100,7 +101,7 @@ export const BACKEND_PRESETS: Record<string, BackendPreset> = {
     baseUrl: "https://api.z.ai/api/anthropic",
     consoleUrl: "https://z.ai/manage-apikey/apikey-list",
     consoleName: "Z.ai API keys page",
-    tagline: "Run Claude Code on your GLM Coding Plan subscription — paste the API key, no script to write.",
+    tagline: t("backend.glm.tagline"),
     defaultStartupModel: "glm-5.3-flash",
     defaultModel: "glm-5.3-flash",
     defaultFableModel: "glm-5.3",

@@ -15,6 +15,7 @@ import { CODE_VIEW_TYPE, OUTLINE_VIEW_TYPE } from "./view-types";
 import { grammarForExtension } from "../treesitter/registry";
 import { grammarKeyForPath, lspEligibleForPath } from "../util/languages";
 import { absoluteForVaultPath, vaultPathForAbsolute } from "../util/paths";
+import { t } from "../i18n";
 
 // What the panel needs from the plugin, kept narrow (same shape as HiddenFilesHost) to avoid a
 // plugin <-> view import cycle. `ensureLspController` is the plugin's existing lazy-load seam
@@ -47,7 +48,7 @@ export class OutlineView extends ItemView {
   }
 
   getDisplayText(): string {
-    return "Code outline";
+    return t("outline.title");
   }
 
   getIcon(): string {
@@ -80,21 +81,21 @@ export class OutlineView extends ItemView {
       const view = this.resolveCodeView();
       if (!view || !view.file) {
         this.currentPath = null;
-        return this.renderPlaceholder("Open a code file to see its outline.");
+        return this.renderPlaceholder(t("outline.openCodeFile"));
       }
       const language = grammarForExtension(grammarKeyForPath(view.file.path))?.id;
       if (!language || !lspEligibleForPath(view.file.path)) {
         this.currentPath = null;
-        return this.renderPlaceholder("No outline for this file type.");
+        return this.renderPlaceholder(t("outline.noOutlineForType"));
       }
       if (!this.host.isLanguageEnabled(language)) {
         this.currentPath = null;
-        return this.renderPlaceholder("Turn on language intelligence (Settings) to see an outline.");
+        return this.renderPlaceholder(t("outline.turnOnLsp"));
       }
       const filePath = absoluteForVaultPath(this.app, view.file.path);
       if (!filePath) {
         this.currentPath = null;
-        return this.renderPlaceholder("Could not resolve this file.");
+        return this.renderPlaceholder(t("outline.unresolvedFile"));
       }
       this.currentPath = view.file.path;
       this.renderLoading();
@@ -102,12 +103,12 @@ export class OutlineView extends ItemView {
       if (token !== this.refreshToken) return; // a newer refresh started meanwhile
       const raw = await controller.documentSymbols(filePath);
       if (token !== this.refreshToken) return;
-      if (!raw) return this.renderPlaceholder("No connected language server for this file.");
+      if (!raw) return this.renderPlaceholder(t("outline.noServer"));
       const symbols = mapSymbols(raw);
-      if (symbols.length === 0) return this.renderPlaceholder("No symbols in this file.");
+      if (symbols.length === 0) return this.renderPlaceholder(t("outline.noSymbols"));
       this.renderTree(symbols);
     } catch {
-      if (token === this.refreshToken) this.renderPlaceholder("Could not load the outline.");
+      if (token === this.refreshToken) this.renderPlaceholder(t("outline.loadFailed"));
     }
   }
 
@@ -120,7 +121,7 @@ export class OutlineView extends ItemView {
   private renderLoading(): void {
     this.contentEl.empty();
     this.contentEl.addClass("cw-outline");
-    this.contentEl.createDiv({ cls: "pane-empty", text: "Loading outline…" });
+    this.contentEl.createDiv({ cls: "pane-empty", text: t("outline.loading") });
   }
 
   private renderTree(symbols: OutlineSymbol[]): void {

@@ -7,6 +7,7 @@ import { BACKEND_PRESETS, seedBackendConfig } from "../util/agent-backends";
 import { newLaunchProfileId } from "../util/launch-profiles";
 import type { LaunchProfile } from "../util/launch-profiles";
 import { openExternal } from "../util/open-external";
+import { t } from "../i18n";
 import type { ScanResult } from "../lsp";
 import {
   CONNECT_CAPTION,
@@ -76,14 +77,14 @@ export function introBlock(plugin: CodeWorkbenchPlugin): CwRender {
     };
     badge(`v${plugin.manifest.version}`, "green");
     badge("PolyForm Shield 1.0.0", "blue");
-    badge("Desktop only", "grey");
+    badge(t("settings.badge.desktopOnly"), "grey");
 
     for (const text of INTRO_PARAGRAPHS) {
       el.createEl("p", { cls: "setting-item-description", text });
     }
     el.createEl("p", { cls: "setting-item-description" }).createEl("em", { text: INTRO_PITCH });
 
-    addShot(el, "WORKBENCH_SHOT", "A code file open in the Code Workbench editor");
+    addShot(el, "WORKBENCH_SHOT", t("settings.shot.workbench"));
   });
 }
 
@@ -106,7 +107,7 @@ export function usingItBlock(): CwRender {
   return block((el) => {
     const steps = el.createEl("ol");
     for (const text of USING_IT_STEPS) steps.createEl("li", { text });
-    addShot(el, "CONNECT_SHOT", "Claude Code's /ide picker with Obsidian connected");
+    addShot(el, "CONNECT_SHOT", t("settings.shot.connect"));
     caption(el, CONNECT_CAPTION);
   });
 }
@@ -117,7 +118,12 @@ export function languageTableBlock(): CwRender {
     const tableWrap = el.createDiv({ cls: "cw-lang-table-wrap" });
     const table = tableWrap.createEl("table", { cls: "cw-lang-table" });
     const head = table.createEl("thead").createEl("tr");
-    for (const h of ["Language", "Highlighting", "Diagnostics", "Formatting"]) {
+    for (const h of [
+      t("settings.langTable.language"),
+      t("settings.langTable.highlighting"),
+      t("settings.langTable.diagnostics"),
+      t("settings.langTable.formatting"),
+    ]) {
       head.createEl("th", { text: h });
     }
     const body = table.createEl("tbody");
@@ -134,13 +140,13 @@ export function languageTableBlock(): CwRender {
 export function tryItBlock(): CwRender {
   return block((el) => {
     const tryP = el.createEl("p", { cls: "setting-item-description" });
-    tryP.createSpan({ text: "Add the sample files to this vault, then open a language folder: " });
+    tryP.createSpan({ text: t("settings.tryIt.intro") });
     tryP.createEl("code", { text: "sample-*" });
-    tryP.createSpan({ text: " for highlighting, " });
+    tryP.createSpan({ text: t("settings.tryIt.highlighting") });
     tryP.createEl("code", { text: "messy-*" });
-    tryP.createSpan({ text: " for a diagnostic (a red underline at the spot marked in a comment), and " });
+    tryP.createSpan({ text: t("settings.tryIt.diagnostic") });
     tryP.createEl("code", { text: "format-me-*" });
-    tryP.createSpan({ text: " for formatting (run Format code file and watch the layout fix itself)." });
+    tryP.createSpan({ text: t("settings.tryIt.formatting") });
   });
 }
 
@@ -158,7 +164,7 @@ export function demoButton(plugin: CodeWorkbenchPlugin): CwRender {
     setting.addButton((b) =>
       b
         .setCta()
-        .setButtonText("Add demo files to this vault")
+        .setButtonText(t("settings.demoButton"))
         .onClick(() => {
           void plugin.installDemo();
         }),
@@ -186,15 +192,10 @@ export function companionBlock(plugin: CodeWorkbenchPlugin): CwRender {
     const cmd = plugin.companionCommand();
     const vt = el.createEl("p", { cls: "setting-item-description" });
     if (cmd) {
-      vt.createSpan({
-        text:
-          `Connected automatically: a project .mcp.json is written to this vault, so a fresh ` +
-          `"claude" session in the vault folder lists the obsidian-vault tools after a one-time ` +
-          `approval. Manual fallback:`,
-      });
+      vt.createSpan({ text: t("settings.companion.connected") });
       el.createEl("pre", { cls: "cw-mcp-cmd" }).createEl("code", { text: cmd });
     } else {
-      vt.setText("Starting the companion server…");
+      vt.setText(t("settings.companion.starting"));
     }
   });
 }
@@ -215,9 +216,9 @@ function installCommandFrom(hint: string): string | null {
 
 // "on PATH" / "via a version manager" / "user-configured" (FR-010).
 function originLabel(origin: "path" | "version-manager" | "user"): string {
-  if (origin === "version-manager") return "via a version manager";
-  if (origin === "user") return "user-configured";
-  return "on PATH";
+  if (origin === "version-manager") return t("settings.scan.origin.versionManager");
+  if (origin === "user") return t("settings.scan.origin.user");
+  return t("settings.scan.origin.path");
 }
 
 /**
@@ -233,7 +234,7 @@ export function scanBlock(plugin: CodeWorkbenchPlugin): CwRender {
     if (!plugin.settings.lsp.enabled) return;
 
     const scanContainer = el.createDiv({ cls: "cw-lsp-scan" });
-    new Setting(scanContainer).setName("Scanning…").setDesc("Looking for installed language servers.");
+    new Setting(scanContainer).setName(t("settings.scan.scanning")).setDesc(t("settings.scan.scanningDesc"));
 
     // "Show all / not installed" is a pure repaint of the last scan result — no re-scan, so
     // toggling it never flashes "Scanning…" (that stays reserved for an actual (re)scan).
@@ -245,11 +246,8 @@ export function scanBlock(plugin: CodeWorkbenchPlugin): CwRender {
       if (result.detected.length === 0) {
         // Never a blank area (FR-006): point at how to install one and where the hints are.
         new Setting(scanContainer)
-          .setName("No language servers detected")
-          .setDesc(
-            "None of the supported servers were found. See \"Show all / not installed\" below for " +
-              "install hints, then Rescan.",
-          );
+          .setName(t("settings.scan.noneDetected"))
+          .setDesc(t("settings.scan.noneDetectedDesc"));
       }
       for (const server of result.detected) {
         // Toggle drives the same perLanguage map the editor runtime reads (FR-012): ON deletes
@@ -257,7 +255,7 @@ export function scanBlock(plugin: CodeWorkbenchPlugin): CwRender {
         // immediately (SC-002), superseding the old comma-separated "Disabled languages" field.
         new Setting(scanContainer)
           .setName(`${languageDisplayName(server.language)} — ${server.serverId}`)
-          .setDesc(`Detected ${originLabel(server.origin)}.`)
+          .setDesc(t("settings.scan.detected", { origin: originLabel(server.origin) }))
           .addToggle((toggle) =>
             toggle
               .setValue(plugin.settings.lsp.perLanguage[server.language] !== false)
@@ -271,15 +269,15 @@ export function scanBlock(plugin: CodeWorkbenchPlugin): CwRender {
       }
 
       new Setting(scanContainer)
-        .setName("Rescan")
-        .setDesc("Re-run detection, e.g. right after installing a server. No restart needed.")
-        .addButton((button) => button.setButtonText("Rescan").onClick(() => void runScan(true)));
+        .setName(t("settings.scan.rescan"))
+        .setDesc(t("settings.scan.rescanDesc"))
+        .addButton((button) => button.setButtonText(t("settings.scan.rescan")).onClick(() => void runScan(true)));
 
       new Setting(scanContainer)
-        .setName(notInstalledOpen ? "Hide not-installed languages" : "Show all / not installed")
-        .setDesc("The remaining supported languages with no detected server, and how to install one.")
+        .setName(notInstalledOpen ? t("settings.scan.hideNotInstalled") : t("settings.scan.showAllNotInstalled"))
+        .setDesc(t("settings.scan.notInstalledDesc"))
         .addButton((button) =>
-          button.setButtonText(notInstalledOpen ? "Hide" : "Show all").onClick(() => {
+          button.setButtonText(notInstalledOpen ? t("settings.scan.hide") : t("settings.scan.showAll")).onClick(() => {
             notInstalledOpen = !notInstalledOpen;
             paintScan(result);
           }),
@@ -296,10 +294,10 @@ export function scanBlock(plugin: CodeWorkbenchPlugin): CwRender {
             row.addExtraButton((button) =>
               button
                 .setIcon("copy")
-                .setTooltip(`Copy: ${command}`)
+                .setTooltip(t("settings.scan.copyTooltip", { command }))
                 .onClick(() => {
                   void navigator.clipboard.writeText(command);
-                  new Notice("Install command copied");
+                  new Notice(t("settings.scan.copied"));
                 }),
             );
           }
@@ -309,7 +307,7 @@ export function scanBlock(plugin: CodeWorkbenchPlugin): CwRender {
 
     const runScan = async (rescan: boolean): Promise<void> => {
       scanContainer.empty();
-      new Setting(scanContainer).setName("Scanning…").setDesc("Looking for installed language servers.");
+      new Setting(scanContainer).setName(t("settings.scan.scanning")).setDesc(t("settings.scan.scanningDesc"));
       const controller = await plugin.ensureLspController();
       if (rescan) (await import("../lsp")).invalidateEnvironmentCache();
       const result = await controller.scanServers();
@@ -354,7 +352,7 @@ export function backendConsoleBlock(presetId: string): CwRender {
     const preset = BACKEND_PRESETS[presetId];
     if (!preset) return;
     const consoleHint = el.createEl("p", { cls: "setting-item-description" });
-    consoleHint.appendText(`Create a ${preset.name} subscription API key in the `);
+    consoleHint.appendText(t("settings.backend.consoleHint", { name: preset.name }));
     const consoleLink = consoleHint.createEl("a", { text: preset.consoleName, href: preset.consoleUrl });
     consoleLink.addEventListener("click", (e) => {
       e.preventDefault();
@@ -372,7 +370,7 @@ export function addBackendButton(plugin: CodeWorkbenchPlugin, presetId: string, 
     setting.addButton((b) =>
       b
         .setCta()
-        .setButtonText(`Add ${preset.name} backend`)
+        .setButtonText(t("settings.addBackend", { name: preset.name }))
         .onClick(async () => {
           const profiles = plugin.settings.launchProfiles;
           const id = newLaunchProfileId(profiles);
@@ -395,13 +393,13 @@ export function addBackendButton(plugin: CodeWorkbenchPlugin, presetId: string, 
 export function backendRow(plugin: CodeWorkbenchPlugin, profile: LaunchProfile, host: SettingsHost): CwRender {
   return (row) => {
     // API key field — the plugin saves it into the backend's 0600 JSON (never data.json).
-    row.addText((t) => {
-      t.setPlaceholder("API key");
-      t.inputEl.type = "password";
+    row.addText((input) => {
+      input.setPlaceholder(t("settings.backend.apiKey"));
+      input.inputEl.type = "password";
       void plugin.backends?.readConfig(profile.id).then((cfg) => {
-        if (cfg?.authToken) t.setValue(cfg.authToken);
+        if (cfg?.authToken) input.setValue(cfg.authToken);
       });
-      t.onChange(async (value) => {
+      input.onChange(async (value) => {
         await plugin.syncBackend(profile, value.trim());
       });
     });
@@ -409,13 +407,13 @@ export function backendRow(plugin: CodeWorkbenchPlugin, profile: LaunchProfile, 
     row.addExtraButton((b) =>
       b
         .setIcon("play")
-        .setTooltip("Launch this backend")
+        .setTooltip(t("settings.backend.launchTooltip"))
         .onClick(() => void plugin.launchProfile(profile)),
     );
     row.addExtraButton((b) =>
       b
         .setIcon("trash")
-        .setTooltip("Delete backend")
+        .setTooltip(t("settings.backend.deleteTooltip"))
         .onClick(async () => {
           const profiles = plugin.settings.launchProfiles;
           const idx = profiles.indexOf(profile);
@@ -441,14 +439,14 @@ export function backendTiersBlock(presetId: string): CwRender {
     const modelName = (id: string): string => preset.models[id]?.name ?? id;
     el.createEl("p", {
       cls: "setting-item-description",
-      text: `${preset.name} model tiers — switch with /model inside the running session:`,
+      text: t("settings.backend.tiers", { name: preset.name }),
     });
     const tierTable = el.createEl("table", { cls: "cw-backend-tiers" });
     const tierHeader = tierTable.createEl("tr");
-    tierHeader.createEl("th", { text: "Tier" });
-    tierHeader.createEl("th", { text: `${preset.name} model` });
+    tierHeader.createEl("th", { text: t("settings.backend.tierColumn") });
+    tierHeader.createEl("th", { text: t("settings.backend.modelColumn", { name: preset.name }) });
     const tierRows: [string, string][] = [
-      ["Start", modelName(preset.defaultStartupModel)],
+      [t("settings.backend.tierStart"), modelName(preset.defaultStartupModel)],
       ["sonnet", modelName(preset.defaultModel)],
       ["opus", modelName(preset.defaultOpusModel)],
       ["haiku", modelName(preset.defaultHaikuModel)],
@@ -463,7 +461,7 @@ export function backendTiersBlock(presetId: string): CwRender {
 }
 
 export function launchButton(plugin: CodeWorkbenchPlugin, profile?: LaunchProfile): CwRender {
-  const label = profile ? `▶ Launch ${profile.name} in this vault` : "▶ Launch Claude in this vault";
+  const label = t("settings.launchInVault", { name: profile ? profile.name : "Claude" });
   return (setting) => {
     setting.addButton((b) =>
       b
@@ -484,7 +482,7 @@ export function supportIntroBlock(): CwRender {
 export function donateBlock(): CwRender {
   return block((el) => {
     const donate = el.createEl("details", { cls: "cw-donate" });
-    donate.createEl("summary", { text: "♥ Support with crypto" });
+    donate.createEl("summary", { text: t("settings.donate.summary") });
     donate.createEl("p", { cls: "setting-item-description", text: DONATE_TEXT });
     const pending: Array<[HTMLImageElement, string]> = [];
     const coin = (label: string, qrKey: string): void => {
@@ -507,7 +505,7 @@ export function donateBlock(): CwRender {
 export function formatButton(plugin: CodeWorkbenchPlugin): CwRender {
   return (setting) => {
     setting.addButton((button) => {
-      button.setButtonText("Format").onClick(() => plugin.formatActiveCodeFile());
+      button.setButtonText(t("settings.format.button")).onClick(() => plugin.formatActiveCodeFile());
     });
   };
 }
@@ -516,7 +514,7 @@ export function formatButton(plugin: CodeWorkbenchPlugin): CwRender {
 export function graphButton(plugin: CodeWorkbenchPlugin): CwRender {
   return (setting) => {
     setting.addButton((button) => {
-      button.setButtonText("Open graph").onClick(() => void plugin.openGitGraphPanel());
+      button.setButtonText(t("settings.graph.button")).onClick(() => void plugin.openGitGraphPanel());
     });
   };
 }
@@ -533,7 +531,7 @@ export function contactButtons(): CwRender {
       .addButton((b) =>
         b.setButtonText("Telegram @VITALY_ANDR").onClick(() => openExternal("https://t.me/VITALY_ANDR")),
       )
-      .addButton((b) => b.setButtonText("Email").onClick(() => openExternal("mailto:vitaly@andrianoff.online")));
+      .addButton((b) => b.setButtonText(t("settings.contact.email")).onClick(() => openExternal("mailto:vitaly@andrianoff.online")));
   };
 }
 
