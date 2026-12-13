@@ -321,8 +321,10 @@ export const en = {
   "blame.hours": "{n}h",
   "blame.days": "{n}d",
   "blame.weeks": "{n}w",
-  "blame.months": "{n}mo",
-  "blame.years": "{n}y",
+  "blame.months.one": "{n}mo",
+  "blame.months.other": "{n}mo",
+  "blame.years.one": "{n}y",
+  "blame.years.other": "{n}y",
   "blame.uncommitted": "You · uncommitted",
 
   // ── Vault-tool approvals (shown to the user; the tool descriptions the model reads stay English) ──

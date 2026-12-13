@@ -160,13 +160,38 @@ describe("translate / t", () => {
     expect(DICTIONARIES.en).toBe(en);
   });
 
+  it("writes the git blame ages with a space and plural months and years in pt-BR, unchanged in English", () => {
+    setLocale("pt-BR");
+    expect([t("blame.minutes", { n: 2 }), t("blame.hours", { n: 3 }), t("blame.days", { n: 5 }), t("blame.weeks", { n: 2 })]).toEqual([
+      "2 min",
+      "3 h",
+      "5 d",
+      "2 sem",
+    ]);
+    expect([t("blame.months", { n: 1 }), t("blame.months", { n: 2 }), t("blame.years", { n: 1 }), t("blame.years", { n: 2 })]).toEqual([
+      "1 mês",
+      "2 meses",
+      "1 ano",
+      "2 anos",
+    ]);
+    setLocale("en");
+    expect([t("blame.months", { n: 1 }), t("blame.months", { n: 2 }), t("blame.years", { n: 1 }), t("blame.years", { n: 2 })]).toEqual([
+      "1mo",
+      "2mo",
+      "1y",
+      "2y",
+    ]);
+  });
+
   it("detects English under the test host (no getLanguage, no moment.locale)", () => {
     setLocale(null);
     expect(t("command.formatCodeFile")).toBe("Format code file");
   });
 
   it("keeps the interface wording the plan asks for", () => {
-    expect(ptBR["settings.group.support"]).toBe("Apoio");
+    expect(ptBR["settings.group.support"]).toBe("Apoie o projeto");
+    expect(ptBR["hiddenFile.refuseSave"]).toBe("Code Workbench: não é permitido salvar fora do cofre");
+    expect(ptBR["copy.step.2"]).toContain("Ligue a opção Ativar destaque de sintaxe, abaixo,");
     expect(ptBR["settings.scan.showAllNotInstalled"]).toBe("Mostrar tudo / não instalados");
     // The "no servers detected" text points the reader at that exact row name.
     expect(ptBR["settings.scan.noneDetectedDesc"]).toContain(`"${ptBR["settings.scan.showAllNotInstalled"]}"`);
