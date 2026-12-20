@@ -4,6 +4,15 @@ All notable changes to Code Workbench are documented here. The format is based o
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [semantic versioning](https://semver.org/).
 
+## [4.12.0] - 2026-12-20
+
+### Added
+- Two settings that hide the plugin's status bar items: **Show Launch Claude in the status bar**
+  and **Show git branch in the status bar**. Both are on by default, and a change applies at once.
+  The "Claude ●" connection indicator is the same item as the launcher, so it is hidden with it;
+  **Launch Claude in terminal** stays in the command palette. While the branch is hidden, the
+  plugin does not read git for it. Contributed by Arthur Duarte (#4).
+
 ## [4.11.3] - 2026-10-05
 
 ### Fixed
